@@ -120,8 +120,8 @@ class Field{
 
 /* ---------- christmas intro: only in December (?xmas forces it, ?xmas=0 turns it off) ---------- */
 const XMAS=(()=>{const q=new URLSearchParams(location.search).get('xmas');return q!==null?q!=='0':new Date().getMonth()===11})();
-const XC=[['#d6e6ff',.45],['#ffffff',.92],['#1c5f33',1],['#2a914c',1],['#4fcf74',1],['#c4ffd0',1],['#b8862b',1],['#ffd34d',1],['#ffffff',1],['#ff3d52',1],['#5cb6ff',1],['#9a6333',1],['#b3263a',.9],['#efe8da',.62]];
-// 0 snow far · 1 snow near · 2-4 greens · 5 mint · 6 gold dim · 7 gold · 8 white · 9 red · 10 blue · 11 trunk · 12 red dim · 13 white dim
+const XC=[['#d6e6ff',.45],['#ffffff',.92],['#1c5f33',1],['#2a914c',1],['#4fcf74',1],['#c4ffd0',1],['#b8862b',1],['#ffd34d',1],['#ffffff',1],['#ff3d52',1],['#5cb6ff',1],['#9a6333',1],['#b3263a',.9],['#efe8da',.62],['#5b3a1d',1]];
+// 0 snow far · 1 snow near · 2-4 greens · 5 mint · 6 gold dim · 7 gold · 8 white · 9 red · 10 blue · 11 trunk · 12 red dim · 13 white dim · 14 trunk shade
 const XT={build:350,garland:2500,orn:3300,star:4200,out:7000,name:7700};
 class XField extends Field{
   constructor(host,opt){
@@ -131,37 +131,51 @@ class XField extends Field{
   }
   tree(){
     const {cols,rows,cw,ch,W,H,cov}=this,n=cols*rows;this.tW=W;this.tH=H;
-    const top=H*.12,base=H*.69,h=base-top,cx=W/2,hw=Math.min(W*.44,h*.43);
-    const ro=Math.max(h*.06,ch*4.2),ri=ro*.42,sy0=top+ro,fTop=top+ro*1.6,fBot=base-h*.075,hf=fBot-fTop,trW=Math.max(hw*.12,cw*3);
-    const K=this.tk=new Uint8Array(n),V=this.tv=new Float32Array(n),U=this.tu=new Float32Array(n),A=this.ta=new Float32Array(n),E=this.te=new Float32Array(n),O=this.to=new Int16Array(n),S=this.ts=new Uint8Array(n),C=this.cap=new Uint8Array(n);
-    const tiers=[[0,.4,0,.5],[.27,.7,.24,.77],[.55,1,.4,1]],gl=[.17,.37,.57,.77,.94],thick=Math.max(ch*1.05,6.5);
-    const os=Math.max(30,hw*.25),orr=Math.max(ch*.95,5.5),orns=this.orns=[];
-    for(let r=0,oy=fTop+hf*.13;oy<fBot-orr;oy+=os*.78,r++)for(let ox=cx-hw;ox<cx+hw;ox+=os)
-      orns.push([ox+(hash(ox,oy,5)-.5)*os*.6+(r%2)*os*.5,oy+(hash(oy,ox,9)-.5)*os*.4,(hash(ox,oy,7)*4)|0,hash(ox,oy,13)]);
-    const PH=tr('FELIZNATAL','MERRYCHRISTMAS'),P5=Math.PI/5;
-    for(let y=0;y<rows;y++){const py=(y+.5)*ch,rag=(hash(y,0,21)-.5)*cw*1.6;
+    const top=H*.12,base=H*.69,h=base-top,cx=this.cx=W/2,hw=Math.min(W*.44,h*.43);
+    const ro=Math.max(h*.06,ch*4.2),sy0=top+ro,fTop=this.fTop=top+ro*1.6,fBot=base-h*.075,hf=this.hf=fBot-fTop,trW=Math.max(hw*.12,cw*3);
+    this.ro=ro;this.thick=Math.max(ch*1.05,6.5);this.orr=Math.max(ch*.95,5.5);
+    const K=this.tk=new Uint8Array(n),V=this.tv=new Float32Array(n),S=this.tsn=new Float32Array(n),B=this.tb=new Float32Array(n),R=this.tr=new Float32Array(n),A=this.ta=new Float32Array(n),C=this.cap=new Uint8Array(n),LID=this.lid=new Int16Array(n).fill(-1);
+    const tiers=[[0,.4,0,.5],[.27,.7,.24,.77],[.55,1,.4,1]];
+    const rad=this.rad=v=>{let w=0,k=-1;for(let j=0;j<3;j++){const [a0,b0,c0,e0]=tiers[j];if(v>=a0&&v<=b0){const r=(c0+(e0-c0)*(v-a0)/(b0-a0))*hw;if(r>w){w=r;k=j}}}return [w,k]};
+    // light from the upper left, in front of the tree
+    const LN=Math.hypot(.75,.45,.6),Lx=-.75/LN,Ly=.45/LN,Lz=.6/LN;
+    const lit=(s,up)=>{const c=Math.sqrt(Math.max(0,1-s*s)),nl=Math.hypot(s,up,c);return Math.max(0,(s*Lx+up*Ly+c*Lz)/nl)};
+    const P5=Math.PI/5;
+    for(let y=0;y<rows;y++){const py=(y+.5)*ch;
       for(let x=0;x<cols;x++){const px=(x+.5)*cw,dx=px-cx,i=y*cols+x;
-        // star: polar 5-point shape, tip up
-        const sx=dx,sy=py-sy0,d=Math.hypot(sx,sy);let a=Math.atan2(sx,-sy)+P5;a=((a%(2*P5))+2*P5)%(2*P5)-P5;
-        const sd=d/(ro-(ro-ri)*Math.abs(a)/P5);
-        if(sd<1){K[i]=4;V[i]=sd;continue}
+        // star (spins per frame; here only its widest outline)
+        const sy=py-sy0,d=Math.hypot(dx,sy);let a=Math.atan2(dx,-sy)+P5;a=((a%(2*P5))+2*P5)%(2*P5)-P5;
+        const sd=d/(ro-(ro*.58)*Math.abs(a)/P5);
+        if(sd<1){K[i]=4;S[i]=dx;V[i]=sy;continue}
         if(sd<2.2&&py<fTop&&hash(x,y,17)<.32){K[i]=5;V[i]=sd;continue}
         const v=(py-fTop)/hf;
-        if(v>=0&&v<=1){let w=0;for(const [a0,b0,c0,e0] of tiers)if(v>=a0&&v<=b0)w=Math.max(w,(c0+(e0-c0)*(v-a0)/(b0-a0))*hw);
-          w+=rag;
-          if(w>0&&Math.abs(dx)<w){const u=dx/w;K[i]=1;V[i]=v;U[i]=u;E[i]=1-Math.abs(u);S[i]=PH.charCodeAt((x+y*3)%PH.length);
-            A[i]=XT.build+(1-v)*1900+hash(x,y,31)*450;
-            for(let k=0;k<gl.length;k++){const gy=fTop+hf*(gl[k]+(k%2?-1:1)*.035*u+.03*(1-u*u));if(Math.abs(py-gy)<thick/2){K[i]=2;O[i]=k;break}}
-            if(K[i]===1&&E[i]>.12)for(let o=0;o<orns.length;o++){const q=orns[o],ex=(px-q[0])/1.15,ey=py-q[1];if(ex*ex+ey*ey<orr*orr){K[i]=3;O[i]=o;break}}
-            continue}
+        if(v>=0&&v<=1){const [w,tk]=rad(v);
+          if(w>0&&Math.abs(dx)<w){const s=dx/w;K[i]=1;V[i]=v;S[i]=s;R[i]=w;
+            let b=lit(s,.45);if(tk>0&&v-tiers[tk][0]<.05)b*=.45;   // shadow under the tier above
+            B[i]=.03+.97*Math.pow(b,1.25);A[i]=XT.build+(1-v)*1900+hash(x,y,31)*450;continue}
         }
-        if(py>fBot-ch*.5&&py<base&&Math.abs(dx)<trW){K[i]=6;V[i]=1;A[i]=XT.build-100+hash(x,y,31)*250}
+        if(py>fBot-ch*.5&&py<base&&Math.abs(dx)<trW){const s=dx/trW;K[i]=6;S[i]=s;B[i]=lit(s,0);V[i]=1;A[i]=XT.build-100+hash(x,y,31)*250}
       }}
+    // ornaments live on the cone surface: angle + height
+    const os=Math.max(30,hw*.25),cnt=Math.round(1.6*hw*hf/(os*os));
+    this.orns=[...Array(cnt)].map((_,k)=>[k*2.39996,.1+.85*Math.sqrt((k+.5)/cnt),(hash(k,3,7)*3)|0,hash(k,5,13)]);
     // snow caps: the top cells of every letter stroke
     const m=Math.max(1,Math.round((W<700?11:24)/ch));
     for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const i=y*cols+x;if(cov[i]<=.27)continue;for(let k=1;k<=m;k++)if(y-k<0||cov[i-k*cols]<=.27){C[i]=1;break}}
+    // split the name into letters: bands of rows, then runs of columns
+    let id=0;
+    for(let y=0;y<rows;){
+      const has=r=>{for(let x=0;x<cols;x++)if(cov[r*cols+x]>.27)return true;return false};
+      if(!has(y)){y++;continue}
+      let y1=y;while(y1<rows&&has(y1))y1++;
+      let inRun=false;
+      for(let x=0;x<cols;x++){let col=false;for(let r=y;r<y1;r++)if(cov[r*cols+x]>.27){col=true;break}
+        if(col&&!inRun){inRun=true}else if(!col&&inRun){inRun=false;id++}
+        if(col)for(let r=y;r<y1;r++)if(cov[r*cols+x]>.27)LID[r*cols+x]=id}
+      if(inRun)id++;y=y1;
+    }
     this.xb=[...Array(XC.length)].map(()=>new Array(cols));this.xo=[...Array(XC.length)].map(()=>new Array(rows));
-    this.sg=new Uint8Array(n);this.sc=new Uint8Array(n);
+    this.sg=new Uint8Array(n);this.sc=new Uint8Array(n);this.om=new Int16Array(n);this.oc=new Float32Array(n);
   }
   snow(now,still){
     const {W,H,cols,rows,cw,ch,sg,sc}=this,F=this.flakes,want=Math.round(W*H/(W<700?4200:7000));
@@ -177,15 +191,23 @@ class XField extends Field{
   }
   draw(now,still){
     if(this.tW!==this.W||this.tH!==this.H)this.tree();
-    const {ctx,cols,rows,cw,ch,cov,seed,rev,near,xb,xo,sg,sc,orns}=this,K=this.tk,V=this.tv,U=this.tu,A=this.ta,E=this.te,O=this.to,S=this.ts,C=this.cap;
-    const ms=still?1e6:now-this.t0,t=ms/1000,nm=ms-XT.name,treeOn=ms<XT.out+1300;
+    const {ctx,cols,rows,cw,ch,cov,seed,rev,near,xb,xo,sg,sc,orns,om,oc,cx,fTop,hf,ro,thick,orr}=this,K=this.tk,V=this.tv,S=this.tsn,B=this.tb,R=this.tr,A=this.ta,C=this.cap,LID=this.lid;
+    const ms=still?1e6:now-this.t0,t=ms/1000,nm=ms-XT.name,treeOn=!still&&ms<XT.out+1300;
     if(!this.greeted&&nm>1200){this.greeted=1;this.opt.onName&&this.opt.onName()}
     if(!still&&nm>1900&&now-this.last>2600&&now-this.auto>2700){this.auto=now;this.ring(Math.random()*cols,rows*(.15+Math.random()*.6))}
     this.rings=this.rings.filter(r=>now-r.t<2000);
     this.snow(now,still);
-    const rings=this.rings,mx=this.mx,my=this.my,NL=XC.length,used=new Uint8Array(NL);
-    const sw=(nm-2600)/1000%7,band=sw<1.7?(sw/1.7)*(this.W+this.H*.6+160)-80:-1e9;   // gold shimmer sweep across the name
-    const OC=[9,7,10,4],glow=treeOn&&!still;
+    const rings=this.rings,mx=this.mx,my=this.my,NL=XC.length,used=new Uint8Array(NL),TAU=Math.PI*2,P5=Math.PI/5;
+    const phi=t*.85,cs=Math.cos(phi),sq=Math.max(.16,Math.abs(cs)),NG=4.5,PH=tr('FELIZNATAL','MERRYCHRISTMAS');
+    const OC=[9,7,10],OD=[12,6,10],NC=[4,9,7],ND=[3,12,6];
+    // project the ornaments that face the viewer this frame
+    if(treeOn){om.fill(-1);
+      for(let k=0;k<orns.length;k++){const q=orns[k],a=q[0]+phi,ca=Math.cos(a);if(ca<.12)continue;
+        const [w]=this.rad(q[1]);if(w<orr*1.5)continue;
+        const ox=cx+w*Math.sin(a)*.9,oy=fTop+q[1]*hf,r=orr*(.65+.35*ca);
+        for(let y=Math.max(0,((oy-r)/ch)|0);y<=Math.min(rows-1,((oy+r)/ch)|0);y++)for(let x=Math.max(0,((ox-r*1.3)/cw)|0);x<=Math.min(cols-1,((ox+r*1.3)/cw)|0);x++){
+          const ex=((x+.5)*cw-ox)/1.15,ey=(y+.5)*ch-oy,i=y*cols+x;if(K[i]===1&&ex*ex+ey*ey<r*r){om[i]=k;oc[i]=ca}}
+      }}
     for(let y=0;y<rows;y++){
       const row=new Uint8Array(NL);for(let b=0;b<NL;b++)xb[b].fill(' ');
       for(let x=0;x<cols;x++){
@@ -194,34 +216,40 @@ class XField extends Field{
         if(d<15)ex+=(1-d/15)*(.5+.5*Math.sin(d*1.05-t*6.5));
         for(const r of rings){const age=(now-r.t)/1000,rx=(x-r.x)*cw,ry=(y-r.y)*ch,dd=Math.sqrt(rx*rx+ry*ry)/ch-age*32;if(dd>-3&&dd<3)ex+=Math.exp(-dd*dd/2)*(1-age/2)*1.5}
         let L=-1,c=' ';const cv=cov[i];
-        // the name, after the tree
+        // the name: every letter cycles green -> red -> yellow, in a wave from left to right
         if(cv>.27&&nm>=rev[i]-520){
           if(nm<rev[i]){L=7;c=rg()}
           else if(ex>.42){L=8;c=rg()}
           else{const core=cv>.58,set=core?DENSE:MID;c=set[(hash(x,y,Math.floor(t*.6+seed[i]*40))*set.length)|0];
-            if(C[i]){const hb=hash(x,y,51);
-              if(hb<.1){L=Math.sin(t*2.3+hb*90)>-.3?OC[(hb*40)|0]:6;c='o'}
-              else L=core?8:13;if(L===8&&hb>.55)c='#'}
-            else{const pos=x*cw+y*ch*.6;L=Math.abs(pos-band)<26?7:core?9:12}}
+            const j=Math.max(0,LID[i]),ph=nm-j*120,st=Math.floor(ph/1100),k=((j+st)%3+3)%3;
+            if(C[i]){const hb=hash(x,y,51);if(hb<.1){L=Math.sin(t*2.3+hb*90)>-.3?[9,7,10,4][(hb*40)|0]:6;c='o'}else{L=core?8:13;if(hb>.55)c='#'}}
+            else if(ph-st*1100<130){L=core?NC[k]:ND[k];c=rg()}
+            else L=core?NC[k]:ND[k]}
         }
         // the tree
-        else if(treeOn&&K[i]&&!still){
-          const k=K[i],h1=hash(x,y,41),die=k>3&&k<6?XT.out+650+h1*450:XT.out+h1*750+V[i]*250;
+        else if(treeOn&&K[i]){
+          const k=K[i],h1=hash(x,y,41),die=k===4||k===5?XT.out+650+h1*450:XT.out+h1*750+(k===1?V[i]:1)*250;
           if(ms<die){
             if(ms>=die-170){L=7;c=rg()}
-            else if(k===4){const sa=XT.star+V[i]*350;if(ms>=sa){L=ms<sa+120||V[i]<.35?8:7;c=V[i]<.45?'#':'*'}}
+            else if(k===4){ // spinning star: squash it sideways by cos(phi), dim when its back faces us
+              const sx=S[i]/sq,sy=V[i],dd=Math.hypot(sx,sy);let a=Math.atan2(sx,-sy)+P5;a=((a%(2*P5))+2*P5)%(2*P5)-P5;
+              const sd=dd/(ro-(ro*.58)*Math.abs(a)/P5);
+              if(sd<1&&ms>=XT.star+sd*350){L=ms<XT.star+sd*350+120?8:cs>0?(sd<.35?8:7):6;c=sd<.45?'#':'*'}}
             else if(k===5){if(ms>XT.star+350&&hash(x,y,Math.floor(t*4))<.35){L=6;c=V[i]<1.5?'+':'.'}}
-            else if(k===6){if(ms>=A[i]){L=11;c=x%2?'|':'#'}else if(ms>=A[i]-260){L=5;c=rg()}}
             else if(ms>=A[i]-260){
               if(ms<A[i]){L=5;c=rg()}
+              else if(k===6){const u=Math.floor((Math.asin(S[i])+phi)*6/Math.PI);L=B[i]>.45?11:14;c=u%2?'|':'#'}
               else{
-                let lit=false;
-                if(k===2){const gL=XT.garland+O[i]*300+(U[i]+1)*200;if(ms>=gL){lit=true;const g=(((U[i]+1)*.7-t*.45+O[i]*.31)%1+1)%1;L=ms<gL+180||g<.07?8:7;c='~*=~'[(h1*4)|0]}}
-                else if(k===3){const q=orns[O[i]],oa=XT.orn+q[3]*900;if(ms>=oa){lit=true;L=ms<oa+140?8:Math.sin(t*2.6+q[3]*30)>-.35?OC[q[2]]:6;c=ms<oa+140?'O':'@'}}
-                if(!lit){
-                  if(E[i]<.08){L=4;c=U[i]<0?'/':'\\'}
-                  else if(hash(x,y,Math.floor(t*3))<.006){L=8;c='*'}
-                  else{const sh=E[i]*.7-U[i]*.15+(hash(x,y,61)-.5)*.3;L=sh<.18?2:sh<.5?3:4;c=String.fromCharCode(S[i])}
+                const s=S[i],v=V[i],th=Math.asin(s)+phi,g=NG*v-th/TAU,dg=Math.abs(g-Math.round(g))*hf/NG,gL=XT.garland+v*1700,o=om[i];
+                if(dg<thick/2&&ms>=gL){const q=((v*7-t*.55)%1+1)%1;L=ms<gL+180||q<.05?8:B[i]>.42?7:6;c='~*=~'[(h1*4)|0]}
+                else if(o>=0&&ms>=XT.orn+orns[o][3]*900){const q=orns[o],oa=XT.orn+q[3]*900,on=Math.sin(t*2.6+q[3]*30)>-.35;
+                  L=ms<oa+140?8:on&&oc[i]>.45?OC[q[2]]:OD[q[2]];c=ms<oa+140?'O':oc[i]>.6?'@':'o'}
+                else if(Math.abs(s)>.95){L=B[i]>.35?4:3;c=s<0?'/':'\\'}
+                else{
+                  const nc=Math.max(6,Math.round(TAU*R[i]/cw)),u=Math.floor(th/TAU*nc),b2=B[i]*(.75+.5*hash(u,y,3));
+                  if(hash(u,y,Math.floor(t*3))<.005){L=8;c='*'}
+                  else if(b2<.17){L=2;c=b2<.1?'.':':'}
+                  else{L=b2<.38?2:b2<.6?3:b2<.83?4:5;c=PH[((u+y*3)%PH.length+PH.length)%PH.length]}
                 }
               }
             }
@@ -235,7 +263,7 @@ class XField extends Field{
       }
       for(let b=0;b<NL;b++){xo[b][y]=row[b]?xb[b].join(''):'';if(row[b])used[b]=1}
     }
-    ctx.clearRect(0,0,this.W,this.H);
+    ctx.clearRect(0,0,this.W,this.H);const glow=treeOn;
     for(let b=0;b<NL;b++){if(!used[b])continue;ctx.globalAlpha=XC[b][1];ctx.fillStyle=XC[b][0];ctx.shadowBlur=glow&&(b===7||b===9||b===10)?7:0;ctx.shadowColor=XC[b][0];const o=xo[b];for(let y=0;y<rows;y++)if(o[y])ctx.fillText(o[y],0,y*ch)}
     ctx.globalAlpha=1;ctx.shadowBlur=0;
   }
