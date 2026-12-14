@@ -118,6 +118,129 @@ class Field{
   }
 }
 
+/* ---------- christmas intro: only in December (?xmas forces it, ?xmas=0 turns it off) ---------- */
+const XMAS=(()=>{const q=new URLSearchParams(location.search).get('xmas');return q!==null?q!=='0':new Date().getMonth()===11})();
+const XC=[['#d6e6ff',.45],['#ffffff',.92],['#1c5f33',1],['#2a914c',1],['#4fcf74',1],['#c4ffd0',1],['#b8862b',1],['#ffd34d',1],['#ffffff',1],['#ff3d52',1],['#5cb6ff',1],['#9a6333',1],['#b3263a',.9],['#efe8da',.62]];
+// 0 snow far · 1 snow near · 2-4 greens · 5 mint · 6 gold dim · 7 gold · 8 white · 9 red · 10 blue · 11 trunk · 12 red dim · 13 white dim
+const XT={build:350,garland:2500,orn:3300,star:4200,out:7000,name:7700};
+class XField extends Field{
+  constructor(host,opt){
+    super(host,opt);this.flakes=[];
+    // a tap during the tree skips straight to the name
+    host.addEventListener('click',()=>{if(this.t0!==undefined&&performance.now()-this.t0<XT.out-150)this.t0=performance.now()-(XT.out-150)});
+  }
+  tree(){
+    const {cols,rows,cw,ch,W,H,cov}=this,n=cols*rows;this.tW=W;this.tH=H;
+    const top=H*.12,base=H*.69,h=base-top,cx=W/2,hw=Math.min(W*.44,h*.43);
+    const ro=Math.max(h*.06,ch*4.2),ri=ro*.42,sy0=top+ro,fTop=top+ro*1.6,fBot=base-h*.075,hf=fBot-fTop,trW=Math.max(hw*.12,cw*3);
+    const K=this.tk=new Uint8Array(n),V=this.tv=new Float32Array(n),U=this.tu=new Float32Array(n),A=this.ta=new Float32Array(n),E=this.te=new Float32Array(n),O=this.to=new Int16Array(n),S=this.ts=new Uint8Array(n),C=this.cap=new Uint8Array(n);
+    const tiers=[[0,.4,0,.5],[.27,.7,.24,.77],[.55,1,.4,1]],gl=[.17,.37,.57,.77,.94],thick=Math.max(ch*1.05,6.5);
+    const os=Math.max(30,hw*.25),orr=Math.max(ch*.95,5.5),orns=this.orns=[];
+    for(let r=0,oy=fTop+hf*.13;oy<fBot-orr;oy+=os*.78,r++)for(let ox=cx-hw;ox<cx+hw;ox+=os)
+      orns.push([ox+(hash(ox,oy,5)-.5)*os*.6+(r%2)*os*.5,oy+(hash(oy,ox,9)-.5)*os*.4,(hash(ox,oy,7)*4)|0,hash(ox,oy,13)]);
+    const PH=tr('FELIZNATAL','MERRYCHRISTMAS'),P5=Math.PI/5;
+    for(let y=0;y<rows;y++){const py=(y+.5)*ch,rag=(hash(y,0,21)-.5)*cw*1.6;
+      for(let x=0;x<cols;x++){const px=(x+.5)*cw,dx=px-cx,i=y*cols+x;
+        // star: polar 5-point shape, tip up
+        const sx=dx,sy=py-sy0,d=Math.hypot(sx,sy);let a=Math.atan2(sx,-sy)+P5;a=((a%(2*P5))+2*P5)%(2*P5)-P5;
+        const sd=d/(ro-(ro-ri)*Math.abs(a)/P5);
+        if(sd<1){K[i]=4;V[i]=sd;continue}
+        if(sd<2.2&&py<fTop&&hash(x,y,17)<.32){K[i]=5;V[i]=sd;continue}
+        const v=(py-fTop)/hf;
+        if(v>=0&&v<=1){let w=0;for(const [a0,b0,c0,e0] of tiers)if(v>=a0&&v<=b0)w=Math.max(w,(c0+(e0-c0)*(v-a0)/(b0-a0))*hw);
+          w+=rag;
+          if(w>0&&Math.abs(dx)<w){const u=dx/w;K[i]=1;V[i]=v;U[i]=u;E[i]=1-Math.abs(u);S[i]=PH.charCodeAt((x+y*3)%PH.length);
+            A[i]=XT.build+(1-v)*1900+hash(x,y,31)*450;
+            for(let k=0;k<gl.length;k++){const gy=fTop+hf*(gl[k]+(k%2?-1:1)*.035*u+.03*(1-u*u));if(Math.abs(py-gy)<thick/2){K[i]=2;O[i]=k;break}}
+            if(K[i]===1&&E[i]>.12)for(let o=0;o<orns.length;o++){const q=orns[o],ex=(px-q[0])/1.15,ey=py-q[1];if(ex*ex+ey*ey<orr*orr){K[i]=3;O[i]=o;break}}
+            continue}
+        }
+        if(py>fBot-ch*.5&&py<base&&Math.abs(dx)<trW){K[i]=6;V[i]=1;A[i]=XT.build-100+hash(x,y,31)*250}
+      }}
+    // snow caps: the top cells of every letter stroke
+    const m=Math.max(1,Math.round((W<700?11:24)/ch));
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const i=y*cols+x;if(cov[i]<=.27)continue;for(let k=1;k<=m;k++)if(y-k<0||cov[i-k*cols]<=.27){C[i]=1;break}}
+    this.xb=[...Array(XC.length)].map(()=>new Array(cols));this.xo=[...Array(XC.length)].map(()=>new Array(rows));
+    this.sg=new Uint8Array(n);this.sc=new Uint8Array(n);
+  }
+  snow(now,still){
+    const {W,H,cols,rows,cw,ch,sg,sc}=this,F=this.flakes,want=Math.round(W*H/(W<700?4200:7000));
+    while(F.length<want)F.push({x:Math.random()*W,y:Math.random()*H,z:Math.random(),p:Math.random()*6.28});
+    F.length=want;
+    const dt=still?0:Math.min(.05,(now-(this.prev||now))/1000),sp=H/800,ts=now/1000;this.prev=now;sg.fill(0);
+    for(const f of F){
+      f.y+=(10+f.z*36)*sp*dt;f.x+=Math.sin(ts*(.6+f.z*.5)+f.p)*(6+f.z*14)*dt;
+      if(f.y>H){f.y=-4;f.x=Math.random()*W}if(f.x<0)f.x+=W;if(f.x>=W)f.x-=W;
+      const x=(f.x/cw)|0,y=(f.y/ch)|0;if(y<0||y>=rows||x>=cols)continue;
+      const i=y*cols+x;sg[i]=f.z>.55?2:1;sc[i]=f.z>.8?42:f.z>.55?43:46;
+    }
+  }
+  draw(now,still){
+    if(this.tW!==this.W||this.tH!==this.H)this.tree();
+    const {ctx,cols,rows,cw,ch,cov,seed,rev,near,xb,xo,sg,sc,orns}=this,K=this.tk,V=this.tv,U=this.tu,A=this.ta,E=this.te,O=this.to,S=this.ts,C=this.cap;
+    const ms=still?1e6:now-this.t0,t=ms/1000,nm=ms-XT.name,treeOn=ms<XT.out+1300;
+    if(!this.greeted&&nm>1200){this.greeted=1;this.opt.onName&&this.opt.onName()}
+    if(!still&&nm>1900&&now-this.last>2600&&now-this.auto>2700){this.auto=now;this.ring(Math.random()*cols,rows*(.15+Math.random()*.6))}
+    this.rings=this.rings.filter(r=>now-r.t<2000);
+    this.snow(now,still);
+    const rings=this.rings,mx=this.mx,my=this.my,NL=XC.length,used=new Uint8Array(NL);
+    const sw=(nm-2600)/1000%7,band=sw<1.7?(sw/1.7)*(this.W+this.H*.6+160)-80:-1e9;   // gold shimmer sweep across the name
+    const OC=[9,7,10,4],glow=treeOn&&!still;
+    for(let y=0;y<rows;y++){
+      const row=new Uint8Array(NL);for(let b=0;b<NL;b++)xb[b].fill(' ');
+      for(let x=0;x<cols;x++){
+        const i=y*cols+x,dx=(x-mx)*cw,dy=(y-my)*ch,d=Math.sqrt(dx*dx+dy*dy)/ch;
+        let ex=0;
+        if(d<15)ex+=(1-d/15)*(.5+.5*Math.sin(d*1.05-t*6.5));
+        for(const r of rings){const age=(now-r.t)/1000,rx=(x-r.x)*cw,ry=(y-r.y)*ch,dd=Math.sqrt(rx*rx+ry*ry)/ch-age*32;if(dd>-3&&dd<3)ex+=Math.exp(-dd*dd/2)*(1-age/2)*1.5}
+        let L=-1,c=' ';const cv=cov[i];
+        // the name, after the tree
+        if(cv>.27&&nm>=rev[i]-520){
+          if(nm<rev[i]){L=7;c=rg()}
+          else if(ex>.42){L=8;c=rg()}
+          else{const core=cv>.58,set=core?DENSE:MID;c=set[(hash(x,y,Math.floor(t*.6+seed[i]*40))*set.length)|0];
+            if(C[i]){const hb=hash(x,y,51);
+              if(hb<.1){L=Math.sin(t*2.3+hb*90)>-.3?OC[(hb*40)|0]:6;c='o'}
+              else L=core?8:13;if(L===8&&hb>.55)c='#'}
+            else{const pos=x*cw+y*ch*.6;L=Math.abs(pos-band)<26?7:core?9:12}}
+        }
+        // the tree
+        else if(treeOn&&K[i]&&!still){
+          const k=K[i],h1=hash(x,y,41),die=k>3&&k<6?XT.out+650+h1*450:XT.out+h1*750+V[i]*250;
+          if(ms<die){
+            if(ms>=die-170){L=7;c=rg()}
+            else if(k===4){const sa=XT.star+V[i]*350;if(ms>=sa){L=ms<sa+120||V[i]<.35?8:7;c=V[i]<.45?'#':'*'}}
+            else if(k===5){if(ms>XT.star+350&&hash(x,y,Math.floor(t*4))<.35){L=6;c=V[i]<1.5?'+':'.'}}
+            else if(k===6){if(ms>=A[i]){L=11;c=x%2?'|':'#'}else if(ms>=A[i]-260){L=5;c=rg()}}
+            else if(ms>=A[i]-260){
+              if(ms<A[i]){L=5;c=rg()}
+              else{
+                let lit=false;
+                if(k===2){const gL=XT.garland+O[i]*300+(U[i]+1)*200;if(ms>=gL){lit=true;const g=(((U[i]+1)*.7-t*.45+O[i]*.31)%1+1)%1;L=ms<gL+180||g<.07?8:7;c='~*=~'[(h1*4)|0]}}
+                else if(k===3){const q=orns[O[i]],oa=XT.orn+q[3]*900;if(ms>=oa){lit=true;L=ms<oa+140?8:Math.sin(t*2.6+q[3]*30)>-.35?OC[q[2]]:6;c=ms<oa+140?'O':'@'}}
+                if(!lit){
+                  if(E[i]<.08){L=4;c=U[i]<0?'/':'\\'}
+                  else if(hash(x,y,Math.floor(t*3))<.006){L=8;c='*'}
+                  else{const sh=E[i]*.7-U[i]*.15+(hash(x,y,61)-.5)*.3;L=sh<.18?2:sh<.5?3:4;c=String.fromCharCode(S[i])}
+                }
+              }
+            }
+          }
+        }
+        if(L<0){
+          if(sg[i]&&!(near[i]&&nm>900)){L=sg[i]===2?1:0;c=String.fromCharCode(sc[i])}
+          else if(ex>.55&&nm>0){L=0;c=ex>.95?'*':ex>.75?'+':'.'}
+        }
+        if(L>=0){xb[L][x]=c;row[L]=1}
+      }
+      for(let b=0;b<NL;b++){xo[b][y]=row[b]?xb[b].join(''):'';if(row[b])used[b]=1}
+    }
+    ctx.clearRect(0,0,this.W,this.H);
+    for(let b=0;b<NL;b++){if(!used[b])continue;ctx.globalAlpha=XC[b][1];ctx.fillStyle=XC[b][0];ctx.shadowBlur=glow&&(b===7||b===9||b===10)?7:0;ctx.shadowColor=XC[b][0];const o=xo[b];for(let y=0;y<rows;y++)if(o[y])ctx.fillText(o[y],0,y*ch)}
+    ctx.globalAlpha=1;ctx.shadowBlur=0;
+  }
+}
+
 /* ---------- story arts ---------- */
 const ART_W=44,ART_H=16;
 
@@ -402,13 +525,15 @@ $('#mail').addEventListener('click',e=>{const t=e.target;if(t.id==='mailgo'){e.p
 
 /* hero typing + fields */
 const roleTxt='ai engineer',roleEl=$('#role');
-function typeRole(){if(RM){roleEl.textContent=roleTxt;return}let i=0;const f=()=>{roleEl.textContent=roleTxt.slice(0,++i);if(i<roleTxt.length)setTimeout(f,38+Math.random()*50)};setTimeout(f,900)}
+function typeRole(wait){if(RM){roleEl.textContent=roleTxt;return}let i=0;const f=()=>{roleEl.textContent=roleTxt.slice(0,++i);if(i<roleTxt.length)setTimeout(f,38+Math.random()*50)};setTimeout(f,wait)}
 const fonts=Promise.race([Promise.all([document.fonts.load('100px Anton'),document.fonts.load('500 12px "JetBrains Mono"')]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
 fonts.then(()=>{
   const ANTON='Anton, Impact, "Arial Narrow", sans-serif';
-  new Field($('#hero'),{font:ANTON,lines:()=>['CHRISTIAN','CORRALES'],region:(W,H)=>W<700?{x:W*.05,y:H*.15,w:W*.9,h:H*.4}:{x:W*.07,y:H*.14,w:W*.86,h:H*.52}});
+  const hero={font:ANTON,lines:()=>['CHRISTIAN','CORRALES'],region:(W,H)=>W<700?{x:W*.05,y:H*.15,w:W*.9,h:H*.4}:{x:W*.07,y:H*.14,w:W*.86,h:H*.52}};
+  if(XMAS){hero.onName=()=>{const s=$('.hero-top span');if(s)scrambleTo(s,tr('// feliz natal · ','// merry christmas · ')+new Date().getFullYear(),900)};new XField($('#hero'),hero)}
+  else new Field($('#hero'),hero);
   new Field($('#contato'),{font:ANTON,onShow:true,calm:.06,lines:(W)=>PT?(W<700?['FALA','COMIGO']:['VAMOS','CONVERSAR?']):["LET'S",'TALK'],region:(W,H)=>W<700?{x:W*.05,y:H*.1,w:W*.9,h:H*.3}:{x:W*.1,y:H*.07,w:W*.8,h:H*.36}});
-  typeRole();
+  typeRole(XMAS&&!RM?XT.name+600:900);
 });
 
 /* language switch: remember the choice so the root page stops redirecting */
