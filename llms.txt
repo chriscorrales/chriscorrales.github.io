@@ -1,0 +1,33 @@
+# Christian Corrales
+
+> Christian Rodrigo Corrales is an AI Engineer based in Sorocaba, Brazil, with more than 7 years of software engineering experience. He puts AI into production systems: LLM assistants connected through MCP and Claude automations, on top of Node.js and TypeScript back-ends. He works at Jusfy (since October 2024, remote) and co-founded Volte, a digital loyalty card for local businesses.
+
+Em português: Christian Corrales é AI Engineer em Sorocaba (SP). Coloca IA em produção com assistentes de LLM ligados por MCP e automações com Claude, sobre back-ends em Node.js e TypeScript. Trabalha na Jusfy e é cofundador da Volte. Versão do site em português: https://chriscorrales.github.io/pt/
+
+## AI in production
+
+- **Volte's AI assistant:** a chatbot with Grok and Gemini connected to the platform through MCP; customers handle tasks in the chat, and manual work dropped 26%.
+- **Claude routines at Jusfy:** they run every Monday morning, find vulnerable dependencies, open the PR and run the tests. More than 130 dependencies updated a month; 4 other teams copied the routine.
+- **AI code review at Jusfy:** Claude routines on 5 repositories check business rules, test coverage, security, complexity and mutation testing. A small, low-risk PR arrives pre-approved; a big one arrives with a summary and comments.
+- **Talks and writing:** an internal talk on AI automations (skills and routines) and a LinkedIn post about AI with 106k impressions.
+
+## Career
+
+- **Jusfy** (Oct 2024 — present), Payments and Case Management teams. Claude routines for dependencies and code review (above). Billing flow with Mercado Pago and Stripe alongside Pagarme, with automatic fallback: when Pagarme went down in May 2025, more than 130 subscriptions went through the fallback. Led the adoption of Sentry and Grafana across 8 teams (investigating a production bug dropped from 1–2 h to 10–15 min). Migrated 8 queues to SQS and SNS with DLQ. Raised test coverage from 20% to 80%.
+- **Volte** (current), co-founder. Digital loyalty card: the card lives on the customer's phone (browser, Google Wallet or Apple Wallet), stamps by NFC, QR Code or by hand. Handles sales and builds the product, including the AI assistant connected through MCP.
+- **Eduzz** (Mar 2020 — Oct 2024), full-stack developer on Checkout. Payment page from 10k to more than 30k concurrent users with layered caching. Pix (Brazil's instant payments) at checkout when Pix launched (more than 60k buyers, 16% of purchases). Queries from 5 s to 200 ms. Card conversion from 73.4% to 81%.
+- **Tegra Soluções Digitais** (Mar 2019 — Feb 2020), intern, then junior developer. Manual fallback for water meter OCR (80% fewer support tickets), offline-first sync for event check-in.
+- **Fatec Sorocaba** (2016 — 2020), technology degree in Systems Analysis and Development. BeTheBoss Fatec Sebrae award, 2018.
+
+## Stack
+
+AI: LLMs, Claude (routines, skills, code review), MCP, Gemini, Grok. Back end: Node.js, TypeScript, NestJS, Fastify, Bun, Hono, PHP/Laravel; PostgreSQL, SQL Server, MongoDB, DynamoDB, Redis, Elasticsearch; AWS (ECS, RDS, S3, SQS, SNS, SES, CloudFront), Docker; Sentry, Grafana, Datadog; React, Next.js, React Native; Jest, Vitest, Cypress.
+
+## Links
+
+- [Portfolio (English)](https://chriscorrales.github.io/): the full journey, numbers and FAQ
+- [Portfólio (português)](https://chriscorrales.github.io/pt/)
+- [LinkedIn](https://www.linkedin.com/in/corraleschristian/)
+- [GitHub](https://github.com/chriscorrales)
+- [Volte](https://volte.app.br)
+- Contact: chriscorrales29@gmail.com
