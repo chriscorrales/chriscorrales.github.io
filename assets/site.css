@@ -211,3 +211,4 @@ footer a:hover{color:var(--hi)}
 .lang [aria-current]{color:var(--hi)}
 .lang [aria-current]::before{content:'[';color:var(--faint)}.lang [aria-current]::after{content:']';color:var(--faint)}
 @media (max-width:420px){.nav .host{display:none}}
+#hero.xmas .hero-ui::before{height:24%}#hero.xmas .hero-ui::after{height:8%}
