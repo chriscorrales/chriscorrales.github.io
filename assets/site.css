@@ -1,10 +1,9 @@
 @property --bg{syntax:'<color>';inherits:true;initial-value:#111111}
 @property --fg{syntax:'<color>';inherits:true;initial-value:#bdbdbd}
 @property --hi{syntax:'<color>';inherits:true;initial-value:#f3f3f3}
-/* palette: neutral ink/paper plus one accent. Each accent has a "bright" tone for the dark theme and a
-   "deep" one for the light theme, all at the same OKLCH lightness as the original cyan pair */
+/* palette: neutral ink/paper plus one green accent: "bright" on the dark theme, "deep" on the light one */
 :root{
-  --acc-b:#f7b0cc;--acc-d:#b7086f;
+  --acc-b:#50ea80;--acc-d:#087c38;
   --bg:#111111;--fg:#bdbdbd;--hi:#f3f3f3;--acc:var(--acc-b);
   --dim:color-mix(in oklab,var(--fg) 62%,var(--bg));
   --faint:color-mix(in oklab,var(--fg) 34%,var(--bg));
@@ -14,12 +13,6 @@
   color-scheme:dark;
   transition:--bg .6s ease,--fg .6s ease,--hi .6s ease;
 }
-[data-accent=magenta]{--acc-b:#f8a8f0;--acc-d:#a905a4}
-[data-accent=roxo]{--acc-b:#d0bcf7;--acc-d:#840be5}
-[data-accent=verde]{--acc-b:#50ea80;--acc-d:#087c38}
-[data-accent=laranja]{--acc-b:#f8b796;--acc-d:#a34907}
-[data-accent=vermelho]{--acc-b:#f7b4b1;--acc-d:#c0072b}
-[data-accent=ciano]{--acc-b:#4fddf5;--acc-d:#0b7388}
 :root[data-theme=light]{--bg:#f3f3f3;--fg:#3a3a3a;--hi:#111111;--acc:var(--acc-d);color-scheme:light}
 [data-theme=light] .scan,[data-theme=light] .vig{display:none}
 [data-theme=light] *{text-shadow:none!important}
@@ -224,9 +217,9 @@ footer a:hover{color:var(--hi)}
 .lang [aria-current]::before{content:'[';color:var(--faint)}.lang [aria-current]::after{content:']';color:var(--faint)}
 @media (max-width:420px){.nav .host{display:none}}
 #hero.xmas .hero-ui::before{height:24%}#hero.xmas .hero-ui::after{height:8%}
-/* preview only: accent + theme switcher */
-.paleta{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:6px;padding:7px 10px;background:color-mix(in oklab,var(--bg) 88%,var(--fg));border:1px solid var(--line);font-size:11.5px;color:var(--dim);white-space:nowrap}
-.paleta button{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 2px var(--bg)}
-.paleta button[aria-pressed=true]{outline:2px solid var(--hi);outline-offset:1px}
-.paleta .modo{width:auto;height:auto;border-radius:0;background:none;box-shadow:none;padding:2px 6px;margin-left:4px;border:1px dashed var(--line);color:var(--hi)}
-@media (max-width:560px){.paleta .nome{display:none}.paleta button{width:20px;height:20px}}
+/* theme switch: sun on the dark theme, moon on the light one */
+.tema{all:unset;cursor:pointer;display:grid;place-items:center;width:22px;height:22px;color:var(--dim);transition:color .2s}
+.tema:hover,.tema:focus-visible{color:var(--acc)}
+.tema svg{width:15px;height:15px}
+.tema .lua,[data-theme=light] .tema .sol{display:none}
+[data-theme=light] .tema .lua{display:block}

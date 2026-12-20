@@ -15,26 +15,15 @@ const ctr=(s,n)=>padV(rep(' ',Math.floor((n-vlen(s))/2))+s,n);
 
 /* ---------- palette ---------- */
 // colors live in CSS (theme + accent); the canvases read them from there
-const DEF={bg:'#111111',fg:'#bdbdbd',hi:'#f3f3f3',acc:'#f7b0cc'};
+const DEF={bg:'#111111',fg:'#bdbdbd',hi:'#f3f3f3',acc:'#50ea80'};
 const meta=$('meta[name=theme-color]');
 let cc={t:-1e9,...DEF};
 function colors(now){if(now-cc.t>50){const cs=getComputedStyle(root),g=(k,d)=>cs.getPropertyValue(k).trim()||d;cc={t:now,fg:g('--fg',DEF.fg),hi:g('--hi',DEF.hi),acc:g('--acc',DEF.acc)}}return cc}
 
-/* ---------- preview: accent colors and light/dark (?cor=verde&tema=claro also work) ---------- */
-const ACC=[['rosa','#f7b0cc','#b7086f'],['magenta','#f8a8f0','#a905a4'],['roxo','#d0bcf7','#840be5'],['verde','#50ea80','#087c38'],['laranja','#f8b796','#a34907'],['vermelho','#f7b4b1','#c0072b'],['ciano','#4fddf5','#0b7388']];
-{
-  const bar=document.createElement('div');bar.className='paleta';bar.setAttribute('role','group');bar.setAttribute('aria-label',tr('Cores (prévia)','Colors (preview)'));
-  const lab=document.createElement('span');lab.className='nome';bar.append(lab);
-  const cur=()=>root.dataset.accent||'rosa',light=()=>root.dataset.theme==='light';
-  const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
-  const modo=document.createElement('button');modo.type='button';modo.className='modo';
-  const sync=()=>{lab.textContent=cur();modo.textContent=light()?tr('escuro','dark'):tr('claro','light');meta.content=light()?'#f3f3f3':'#111111';
-    for(const b of $$('button[data-a]',bar)){const a=ACC.find(x=>x[0]===b.dataset.a);b.style.setProperty('--sw',light()?a[2]:a[1]);b.setAttribute('aria-pressed',b.dataset.a===cur())}};
-  for(const [n] of ACC){const b=document.createElement('button');b.type='button';b.dataset.a=n;b.title=n;b.setAttribute('aria-label',n);
-    b.onclick=()=>{if(n==='rosa')delete root.dataset.accent;else root.dataset.accent=n;save('accent',n);sync()};bar.append(b)}
-  modo.onclick=()=>{if(light())delete root.dataset.theme;else root.dataset.theme='light';save('tema',light()?'claro':'escuro');sync()};
-  bar.append(modo);document.body.append(bar);sync();
-}
+/* ---------- light / dark ---------- */
+function syncTheme(){const l=root.dataset.theme==='light';meta.content=l?'#f3f3f3':'#111111';$$('.tema').forEach(b=>b.setAttribute('aria-label',l?tr('Mudar para o tema escuro','Switch to dark theme'):tr('Mudar para o tema claro','Switch to light theme')))}
+$$('.tema').forEach(b=>b.addEventListener('click',()=>{if(root.dataset.theme==='light')delete root.dataset.theme;else root.dataset.theme='light';try{localStorage.setItem('tema',root.dataset.theme==='light'?'claro':'escuro')}catch(_){}syncTheme()}));
+syncTheme();
 
 /* ---------- scramble text ---------- */
 function scrambleTo(el,txt,dur=700){
