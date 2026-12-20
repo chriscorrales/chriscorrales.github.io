@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function(){try{var s=localStorage.getItem("lang"),l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();if(s==="en")location.replace((location.protocol==="file:"?"../index.html":"../")+location.hash)}catch(e){}})()</script>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");d.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var q=new URLSearchParams(location.search).get("cor"),a=q||localStorage.getItem("accent");if(q)localStorage.setItem("accent",q);if(a)d.dataset.accent=a}catch(e){d.dataset.theme="light"}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Christian Corrales · AI Engineer</title>
 <meta name="description" content="Christian Corrales é AI Engineer em Sorocaba, SP: assistentes com LLMs ligados por MCP, automações com Claude e IA em produção com Node.js e TypeScript.">
@@ -33,8 +34,9 @@
 <meta name="twitter:description" content="A trajetória de um AI Engineer contada em ASCII: do checkout em escala e do Pix às rotinas com Claude e ao assistente de IA da Volte.">
 <meta name="twitter:image" content="https://chriscorrales.github.io/og-pt.png">
 <meta name="twitter:image:alt" content="CHRISTIAN CORRALES escrito em arte ASCII, com o texto ai engineer">
-<meta name="theme-color" content="#110c07">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -254,53 +256,45 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&family=Anton&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!-- box-drawing + block glyphs are not in Google's default subsets: request them explicitly so the ASCII art stays on the grid -->
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=block&text=%E2%94%80%E2%94%82%E2%94%8C%E2%94%90%E2%94%94%E2%94%98%E2%94%9C%E2%94%A4%E2%94%AC%E2%94%B4%E2%94%BC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%96%80%E2%96%84%E2%96%88%E2%96%81%E2%96%82%E2%96%83%E2%96%85%E2%96%86%E2%96%87%C2%B3%E2%80%A6%C2%B7%E2%86%92%E2%86%97%E2%86%93%E2%9C%93%E2%80%94" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <filter id="warp"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap id="disp" in="SourceGraphic" scale="0"/></filter>
-</svg>
-<div class="scan" aria-hidden="true"></div>
-<div class="vig" aria-hidden="true"></div>
-
-<header class="nav">
-  <a class="brand" href="#hero"><span class="host">cc@sorocaba:</span><span class="path" id="path">~</span><span class="cur"></span></a>
-  <nav aria-label="Seções">
-    <ul>
-      <li><a href="#historia">trajetória</a></li>
-      <li><a href="#numeros">números</a></li>
-      <li><a href="#experiencia">experiência</a></li>
-      <li class="keep"><a href="#contato">contato</a></li>
-    </ul>
-    <div class="lang" role="group" aria-label="Idioma"><a href="../" hreflang="en" lang="en" data-lang="en">en</a><span aria-current="true">pt</span></div>
-  </nav>
+<a class="pular sr-only" href="#main">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="marca" href="#hero" aria-label="Christian Corrales, início"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="currentColor"/><text x="20" y="26.4" text-anchor="middle">CC</text></svg></a>
+    <nav aria-label="Seções"><ul><li><a href="#whoami">Sobre</a></li><li><a href="#historia">Trajetória</a></li><li><a href="#numeros">Números</a></li><li><a href="#experiencia">Experiência</a></li><li><a href="#contato">Contato</a></li></ul></nav>
+    <div class="acoes">
+      <div class="lang mono" role="group" aria-label="Idioma"><a href="../" hreflang="en" lang="en" data-lang="en">EN</a><span aria-current="true">PT</span></div>
+      <button class="tema" type="button" aria-label="Alternar entre tema claro e escuro"><svg class="icone-lua" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="icone-sol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button>
+    </div>
+  </div>
 </header>
 
-<main>
-<section id="hero" data-path="~">
-  <h1 class="sr">Christian Corrales, AI Engineer</h1>
-  <div class="hero-ui">
-    <div class="hero-top"><span>// portfólio · 2026</span><span>v7.0 · desde 2019</span></div>
-    <div></div>
-    <div class="hero-bot">
-      <div>
-        <p class="role"><span class="p">&gt; </span><span id="role"></span><span class="cur"></span></p>
-        <p class="tags">LLMs e MCP · automações com Claude · IA em produção sobre Node.js e TypeScript</p>
-      </div>
-      <div class="hero-side">
-        <span>Sorocaba, SP · 7+ anos de código</span>
-        <a class="status" href="#contato"><i></i>aberto a conversas</a>
+<main id="main" tabindex="-1">
+<section id="hero" class="apresentacao">
+  <div class="perfil wrap">
+    <div class="retrato">
+      <div class="obj"><div class="aresta" aria-hidden="true"></div><div class="badge" id="badge" role="img" aria-label="CHRISTIAN CORRALES escrito em caracteres ASCII"></div></div>
+    </div>
+    <div>
+      <h1 class="sr-only">Christian Corrales, AI Engineer</h1>
+      <p class="kicker mono" aria-hidden="true">&gt; <span id="role"></span><span class="cursor"></span></p>
+      <p class="chamada">IA em produção, em sistemas que não podem cair.<span aria-hidden="true"></span></p>
+      <p class="intro">AI Engineer em Sorocaba, SP. Senior Software Engineer na <a href="#experiencia">Jusfy</a> e cofundador da <a href="https://volte.app.br" target="_blank" rel="noopener">Volte</a>. Crio automações com Claude e assistentes com LLMs ligados por MCP, em cima de 7+ anos de <a href="#historia">pagamentos e alto tráfego</a>.</p>
+      <div class="hero-pe">
+        <a class="sobre mono" href="#whoami">Sobre mim <span aria-hidden="true">→</span></a>
+        <a class="status mono" href="#contato"><i aria-hidden="true"></i>aberto a conversas</a>
       </div>
     </div>
   </div>
-  <div class="down" aria-hidden="true">role ↓</div>
 </section>
 
-<section id="whoami" class="block" data-path="~/whoami">
-  <h2 class="h2" data-scramble><span class="n">01</span> <span class="t">whoami</span><span class="sr"> · sobre Christian Corrales</span></h2>
+<section id="whoami" class="block wrap">
+  <div class="aba"><h2 class="display">Sobre<span class="sr-only"> · sobre Christian Corrales</span></h2><span class="aba-extra mono">whoami</span></div>
   <div class="who">
     <div class="prose reveal">
       <p class="lead">Coloco IA para trabalhar em sistemas que não podem cair.</p>
@@ -324,77 +318,77 @@
   </div>
 </section>
 
-<section id="historia" data-path="~/trajetoria" aria-labelledby="historia-h">
-  <h2 class="sr" id="historia-h">Trajetória: da Fatec Sorocaba à Volte, capítulo a capítulo</h2>
-  <div class="stage">
-    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
-    <div class="acts" role="tablist" aria-label="Capítulos"></div>
-    <div class="hint" id="hint">role ↓ para seguir a história</div>
-    <div class="art-wrap">
-      <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
-      <pre id="art" aria-hidden="true"></pre>
-    </div>
-    <div class="caption" aria-live="polite">
-      <article class="chap on" id="cap-0">
+<section id="historia" class="block wrap">
+  <div class="aba"><h2 class="display">Trajetória<span class="sr-only">: da Fatec Sorocaba à Volte, capítulo a capítulo</span></h2><span class="aba-extra mono">ls ~/trajetoria</span></div>
+  <div class="caps">
+    <article class="chap" id="cap-0">
+        <div class="tile" data-n="capítulo 00"><pre class="art" aria-hidden="true"></pre></div>
         <div class="when">2016 — 2020 · Fatec Sorocaba</div>
         <h3>Prólogo · hello, world</h3>
         <p>Tecnólogo em Análise e Desenvolvimento de Sistemas na Fatec Sorocaba. Em 2018, o prêmio <b>BeTheBoss Fatec Sebrae</b>. No meio do curso, o primeiro estágio.</p>
         <div class="chips"><span>ADS</span><span>2016—2020</span><span>BeTheBoss 2018</span></div>
       </article>
-      <article class="chap" id="cap-1">
+    <article class="chap" id="cap-1">
+        <div class="tile" data-n="capítulo 01"><pre class="art" aria-hidden="true"></pre></div>
         <div class="when">2019 · Tegra Soluções Digitais</div>
         <h3>I · O primeiro emprego</h3>
         <p>Entrei como estagiário e fui efetivado júnior em 9 meses, atendendo cliente direto. Quando o OCR não lia o hidrômetro duas vezes, o app abria um campo manual, e os chamados ao suporte caíram <b>80%</b>. No credenciamento de eventos, a sincronização offline-first deixou a fila andar mesmo com a rede fora.</p>
         <div class="chips"><span>React Native</span><span>OCR</span><span>Angular + Electron</span><span>C#</span><span>Java</span></div>
       </article>
-      <article class="chap" id="cap-2">
+    <article class="chap" id="cap-2">
+        <div class="tile" data-n="capítulo 02"><pre class="art" aria-hidden="true"></pre></div>
         <div class="when">2020 · Eduzz</div>
         <h3>II · Aguentar o pico</h3>
         <p>Quatro anos e meio no Checkout da Eduzz, as páginas de pagamento dos produtores. Num lançamento grande o checkout caiu; no seguinte, aguentou. Com cache em camadas e queries reescritas, a página foi de <b>10 mil</b> para <b>mais de 30 mil</b> usuários simultâneos.</p>
         <div class="chips"><span>Node.js</span><span>React</span><span>Next.js</span><span>Redis</span><span>CloudFront</span><span>SQL Server</span></div>
       </article>
-      <article class="chap" id="cap-3">
+    <article class="chap" id="cap-3">
+        <div class="tile" data-n="capítulo 03"><pre class="art" aria-hidden="true"></pre></div>
         <div class="when">nov 2020 · Eduzz</div>
         <h3>III · Pix no dia um</h3>
         <p>Quando o Pix chegou ao Brasil, coloquei QR Code e copia e cola no checkout em 1 a 2 meses. Mais de <b>60 mil</b> compradores tentaram pagar com ele e <b>10 mil</b> produtores ativaram. Com o tempo, o Pix chegou a <b>16% das compras</b>.</p>
         <div class="chips"><span>React</span><span>Next.js</span><span>TypeScript</span><span>Pix</span></div>
       </article>
-      <article class="chap" id="cap-4">
+    <article class="chap" id="cap-4">
+        <div class="tile" data-n="capítulo 04"><pre class="art" aria-hidden="true"></pre></div>
         <div class="when">2024 · Jusfy</div>
         <h3>IV · Quando o gateway cai</h3>
         <p>Na Jusfy, a cobrança dependia só da Pagarme. Coloquei Mercado Pago e Stripe atrás da mesma porta (ports &amp; adapters), com fallback automático. Em maio de 2025 a Pagarme caiu, e <b>mais de 130 assinaturas</b> novas seguiram pelo Mercado Pago.</p>
         <div class="chips"><span>Node.js</span><span>NestJS</span><span>Pagarme</span><span>Mercado Pago</span><span>Stripe</span></div>
       </article>
-      <article class="chap" id="cap-5">
+    <article class="chap" id="cap-5">
+        <div class="tile" data-n="capítulo 05"><pre class="art" aria-hidden="true"></pre></div>
         <div class="when">2025 · Jusfy</div>
         <h3>V · Enxergar o sistema</h3>
         <p>Levei Sentry e Grafana aos <b>8 times</b>, com alerta no Slack só quando é grave: investigar um bug em produção caiu de 1–2 horas para <b>10–15 minutos</b>. Também migrei 8 filas para SQS e SNS, com backoff e DLQ.</p>
         <div class="chips"><span>Sentry</span><span>Grafana</span><span>SQS · SNS</span><span>Docker</span></div>
       </article>
-      <article class="chap" id="cap-6">
+    <article class="chap" id="cap-6">
+        <div class="tile" data-n="capítulo 06"><pre class="art" aria-hidden="true"></pre></div>
         <div class="when">2025 · Jusfy</div>
         <h3>VI · A IA entra no fluxo</h3>
         <p>Criei rotinas com Claude que rodam toda segunda de manhã: acham as dependências vulneráveis, abrem o PR e rodam os testes. São <b>130+ atualizações por mês</b>, e outros <b>4 times</b> copiaram a rotina. O code review com IA roda em <b>5 repositórios</b>: PR pequeno e sem risco chega pré-aprovado, PR grande chega com resumo e comentários.</p>
         <div class="chips"><span>Claude</span><span>rotinas</span><span>skills</span><span>code review</span><span>teste de mutação</span></div>
       </article>
-      <article class="chap" id="cap-7">
+    <article class="chap" id="cap-7">
+        <div class="tile" data-n="capítulo 07"><pre class="art" aria-hidden="true"></pre></div>
         <div class="when">hoje · Volte</div>
         <h3>VII · Encostou, carimbou.</h3>
         <p>Sou cofundador da <b>Volte</b>, um cartão fidelidade digital para o comércio local. A cartela fica no celular do cliente, o carimbo é um toque NFC e a loja vê quem voltou. Cuido do comercial e programo o produto. Criei o assistente de IA, com Grok e Gemini ligados à plataforma por MCP: o cliente resolve tarefas pelo chat, e o trabalho manual caiu <b>26%</b>.</p>
         <div class="chips"><span>MCP</span><span>Grok</span><span>Gemini</span><span>NFC</span><span>Wallet</span><a href="https://volte.app.br" target="_blank" rel="noopener">volte.app.br ↗</a></div>
       </article>
-      <article class="chap" id="cap-8">
+    <article class="chap" id="cap-8">
+        <div class="tile" data-n="capítulo 08"><pre class="art" aria-hidden="true"></pre></div>
         <div class="when">e agora</div>
         <h3>VIII · Próximo capítulo</h3>
         <p>Hoje sigo na <b>Jusfy</b> e construo a <b>Volte</b>. Os próximos commits são de IA: LLMs, MCP e automações rodando em produção, em cima de sistemas que aguentam o pico.</p>
         <div class="chips"><a href="#contato">vamos conversar →</a></div>
       </article>
-    </div>
   </div>
 </section>
 
-<section id="numeros" class="block" data-path="~/numeros">
-  <h2 class="h2" data-scramble><span class="n">02</span> <span class="t">em números</span><span class="sr"> · resultados e impacto</span></h2>
+<section id="numeros" class="block wrap">
+  <div class="aba"><h2 class="display">Números<span class="sr-only"> · resultados e impacto</span></h2><span class="aba-extra mono">cat impacto.log</span></div>
   <div class="stats">
     <div class="stat reveal"><div class="v" data-v="-26%">-26%</div><div class="k">de trabalho manual na plataforma com o assistente de IA ligado por MCP</div><div class="s">volte · Grok + Gemini</div></div>
     <div class="stat reveal"><div class="v" data-v="130+">130+</div><div class="k">dependências vulneráveis atualizadas por mês por rotinas com Claude</div><div class="s">jusfy · copiada por 4 times</div></div>
@@ -407,8 +401,8 @@
   </div>
 </section>
 
-<section id="experiencia" class="block" data-path="~/experiencia">
-  <h2 class="h2" data-scramble><span class="n">03</span> <span class="t">git log --carreira</span><span class="sr"> · experiência profissional</span></h2>
+<section id="experiencia" class="block wrap">
+  <div class="aba"><h2 class="display">Experiência<span class="sr-only"> · experiência profissional</span></h2><span class="aba-extra mono">git log --carreira</span></div>
   <ol class="log">
     <li class="reveal">
       <div class="commit">commit 7c1e9a0 <span class="ref">(HEAD -&gt; volte)</span></div>
@@ -484,8 +478,8 @@
   </ol>
 </section>
 
-<section id="stack" class="block" data-path="~/stack">
-  <h2 class="h2" data-scramble><span class="n">04</span> <span class="t">tree ~/stack</span><span class="sr"> · tecnologias e habilidades</span></h2>
+<section id="stack" class="block wrap">
+  <div class="aba"><h2 class="display">Stack<span class="sr-only"> · tecnologias e habilidades</span></h2><span class="aba-extra mono">tree ~/stack</span></div>
   <div class="tree reveal">
     <div class="root">~/stack</div>
     <div class="row"><span class="pre">├──</span><span class="dir">ia</span><span class="items">LLMs · Claude (rotinas, skills, code review) · MCP · Gemini · Grok</span></div>
@@ -502,9 +496,8 @@
   </div>
 </section>
 
-<section id="faq" class="block" data-path="~/faq">
-  <h2 class="h2" data-scramble><span class="n">05</span> <span class="t">perguntas frequentes</span><span class="sr"> sobre Christian Corrales</span></h2>
-  <div class="man reveal" aria-hidden="true"><span>CORRALES(1)</span><span>manual do usuário</span><span>CORRALES(1)</span></div>
+<section id="faq" class="block wrap">
+  <div class="aba"><h2 class="display">FAQ<span class="sr-only"> sobre Christian Corrales</span></h2><span class="aba-extra mono">man corrales</span></div>
   <div class="faq">
     <div class="qa reveal"><h3>Quem é Christian Corrales?</h3><p>Christian Rodrigo Corrales é AI Engineer em Sorocaba (SP), com mais de 7 anos de experiência em engenharia de software. Coloca IA em sistemas que estão em produção: assistentes com LLMs ligados por MCP e automações com Claude. Trabalha na <b>Jusfy</b> e é cofundador da <b>Volte</b>, um cartão fidelidade digital para o comércio local.</p></div>
     <div class="qa reveal"><h3>O que ele faz com IA?</h3><p>Na Volte, criou um assistente com Grok e Gemini ligado à plataforma por MCP, em que o cliente resolve tarefas pelo chat: o trabalho manual caiu <b>26%</b>. Na Jusfy, criou rotinas com Claude que atualizam <b>130+ dependências vulneráveis por mês</b> e fazem code review em <b>5 repositórios</b>; outros 4 times copiaram a rotina.</p></div>
@@ -518,22 +511,30 @@
   </div>
 </section>
 
-<section id="contato" data-path="~/contato">
-  <div class="contact-ui">
-    <h2 class="h2" data-scramble><span class="n">06</span> <span class="t">contato</span><span class="sr"> · como falar com Christian Corrales</span></h2>
-    <div class="cmds">
-      <a href="mailto:chriscorrales29@gmail.com" id="mail"><span class="d">$</span><span class="verb">mail</span><span class="val">chriscorrales29@gmail.com</span><span class="go" id="mailgo">copiar</span></a>
-      <a href="https://www.linkedin.com/in/corraleschristian/" target="_blank" rel="noopener"><span class="d">$</span><span class="verb">open</span><span class="val">linkedin.com/in/corraleschristian</span><span class="go">↗</span></a>
-      <a href="https://github.com/chriscorrales" target="_blank" rel="noopener"><span class="d">$</span><span class="verb">open</span><span class="val">github.com/chriscorrales</span><span class="go">↗</span></a>
-      <a href="https://volte.app.br" target="_blank" rel="noopener"><span class="d">$</span><span class="verb">open</span><span class="val">volte.app.br</span><span class="go">↗</span></a>
-    </div>
-    <footer>
-      <span>christian corrales · sorocaba, sp · atualizado em <time datetime="2026-12-13">dez 2026</time></span>
-      <a href="#hero">feito em ASCII · topo ↑</a>
-    </footer>
+<section id="contato" class="block wrap">
+  <div class="aba"><h2 class="display">Contato<span class="sr-only"> · como falar com Christian Corrales</span></h2><span class="aba-extra mono">ping christian</span></div>
+  <p class="contato-lead">Aberto a conversas sobre IA em produção, pagamentos e sistemas em escala.</p>
+  <div class="chamadas">
+    <div><a class="aba" href="mailto:chriscorrales29@gmail.com"><span class="display">Email</span><span class="seta" aria-hidden="true">→</span></a><p class="mono">chriscorrales29@gmail.com <button class="link" type="button" id="mailgo">copiar</button></p></div>
+    <div><a class="aba" href="https://www.linkedin.com/in/corraleschristian/" target="_blank" rel="noopener"><span class="display">LinkedIn</span><span class="seta" aria-hidden="true">↗</span></a><p class="mono">linkedin.com/in/corraleschristian</p></div>
+    <div><a class="aba" href="https://github.com/chriscorrales" target="_blank" rel="noopener"><span class="display">GitHub</span><span class="seta" aria-hidden="true">↗</span></a><p class="mono">github.com/chriscorrales</p></div>
+    <div><a class="aba" href="https://volte.app.br" target="_blank" rel="noopener"><span class="display">Volte</span><span class="seta" aria-hidden="true">↗</span></a><p class="mono">volte.app.br</p></div>
   </div>
 </section>
 </main>
+
+<footer class="rodape">
+  <div class="rodape-in wrap mono">
+    <ul class="redes">
+      <li><a href="https://www.linkedin.com/in/corraleschristian/" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/chriscorrales" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://volte.app.br" target="_blank" rel="noopener">Volte</a></li>
+      <li><a href="mailto:chriscorrales29@gmail.com">Email</a></li>
+      <li><a href="#hero">Voltar ao topo ↑</a></li>
+    </ul>
+    <p>Christian Corrales · Sorocaba, SP · atualizado em <time datetime="2026-12-20">dez 2026</time></p>
+  </div>
+</footer>
 
 <script src="../assets/site.js"></script>
 </body>

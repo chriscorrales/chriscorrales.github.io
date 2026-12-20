@@ -13,13 +13,25 @@ const vlen=s=>s.replace(/[«»‹›]/g,'').length;
 const padV=(s,n)=>s+rep(' ',n-vlen(s));
 const ctr=(s,n)=>padV(rep(' ',Math.floor((n-vlen(s))/2))+s,n);
 
-/* ---------- palette ---------- */
-const DEF={bg:'#110c07',fg:'#c98a4b',hi:'#ffd9a0'};
-let palKey='';
-const meta=$('meta[name=theme-color]');
-function setPal(p){const k=p.bg+p.fg;if(k===palKey)return;palKey=k;root.style.setProperty('--bg',p.bg);root.style.setProperty('--fg',p.fg);root.style.setProperty('--hi',p.hi);meta.content=p.bg}
-let cc={t:-1e9,fg:DEF.fg,hi:DEF.hi};
-function colors(now){if(now-cc.t>50){const cs=getComputedStyle(root);cc={t:now,fg:cs.getPropertyValue('--fg').trim()||DEF.fg,hi:cs.getPropertyValue('--hi').trim()||DEF.hi}}return cc}
+/* ---------- theme + accent ---------- */
+// the plate colors come from CSS, so a theme or accent switch reaches the canvas on the next frames
+function plateColors(el,cache,now){
+  if(now-cache.t>200){const cs=getComputedStyle(el),g=k=>cs.getPropertyValue(k).trim();cache.t=now;cache.fg=g('--plate-fg')||'#7c7c7c';cache.hi=g('--plate-hi')||'#f3f3f3';cache.acc=g('--acc-bright')||'#f7b0cc'}
+  return cache;
+}
+$('.tema')?.addEventListener('click',()=>{const t=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(_){}});
+// preview only: try the accent colors side by side (?cor=verde also works)
+const ACC=[['rosa','#b7086f','#f7b0cc'],['magenta','#a905a4','#f8a8f0'],['roxo','#840be5','#d0bcf7'],['verde','#087c38','#50ea80'],['laranja','#a34907','#f8b796'],['vermelho','#c0072b','#f7b4b1'],['ciano','#0b7388','#4fddf5']];
+{
+  const bar=document.createElement('div');bar.className='paleta';bar.setAttribute('role','group');bar.setAttribute('aria-label',tr('Cor de destaque (prévia)','Accent color (preview)'));
+  const lab=document.createElement('span');bar.append(lab);
+  const cur=()=>root.dataset.accent||'rosa';
+  const sync=()=>{const dk=root.dataset.theme==='dark';lab.textContent=tr('cor: ','color: ')+cur();for(const b of $$('button',bar)){const a=ACC.find(x=>x[0]===b.dataset.a);b.style.setProperty('--sw',dk?a[2]:a[1]);b.setAttribute('aria-pressed',b.dataset.a===cur())}};
+  for(const [n] of ACC){const b=document.createElement('button');b.type='button';b.dataset.a=n;b.title=n;b.setAttribute('aria-label',n);
+    b.onclick=()=>{if(n==='rosa')delete root.dataset.accent;else root.dataset.accent=n;try{localStorage.setItem('accent',n)}catch(_){}sync()};bar.append(b)}
+  document.body.append(bar);sync();
+  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme']});
+}
 
 /* ---------- scramble text ---------- */
 function scrambleTo(el,txt,dur=700){
@@ -35,7 +47,7 @@ const DENSE='#@%&$80BWM',MID='*+=xo{}<>';
 class Field{
   constructor(host,opt){
     this.host=host;this.opt=opt;this.cv=document.createElement('canvas');this.cv.setAttribute('aria-hidden','true');host.prepend(this.cv);
-    this.ctx=this.cv.getContext('2d');this.mx=this.my=-1e4;this.last=-1e9;this.auto=0;this.rings=[];this.on=false;this.ready=false;this.raf=0;
+    this.ctx=this.cv.getContext('2d');this.mx=this.my=-1e4;this.last=-1e9;this.auto=0;this.rings=[];this.on=false;this.ready=false;this.raf=0;this.cc={t:-1e9};
     const pt=e=>{const r=this.cv.getBoundingClientRect();this.mx=(e.clientX-r.left)/this.cw;this.my=(e.clientY-r.top)/this.ch;this.last=performance.now()};
     host.addEventListener('pointermove',pt,{passive:true});
     host.addEventListener('pointerdown',e=>{pt(e);this.ring(this.mx,this.my)},{passive:true});
@@ -63,7 +75,7 @@ class Field{
     mc.font=`${size}px ${fam}`;mc.letterSpacing=LS*size+'px';mc.fillStyle='#fff';mc.textAlign='center';mc.textBaseline='alphabetic';
     let y=reg.y+(reg.h-(lines.length*cap*size+(lines.length-1)*gap*size))/2;
     for(const l of lines){y+=cap*size;mc.fillText(l,reg.x+reg.w/2,y);y+=gap*size}
-    const img=mc.getImageData(0,0,W,H).data,n=cols*rows;
+    this.mask=m;const img=mc.getImageData(0,0,W,H).data,n=cols*rows;
     this.cov=new Float32Array(n);this.seed=new Float32Array(n);this.rev=new Float32Array(n);
     for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++){
       let s=0;for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++){const px=Math.floor((xx+(sx+.5)/3)*this.cw),py=Math.floor((yy+(sy+.5)/3)*this.ch);if(px<W&&py<H)s+=img[(py*W+px)*4+3]}
@@ -73,20 +85,20 @@ class Field{
     this.near=new Uint8Array(n);
     for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++)if(this.cov[yy*cols+xx]>.27)
       for(let dy=-1;dy<=1;dy++)for(let dx=-2;dx<=2;dx++){const a=yy+dy,b=xx+dx;if(a>=0&&b>=0&&a<rows&&b<cols)this.near[a*cols+b]=1}
-    this.buf=[...Array(5)].map(()=>new Array(cols));
-    this.out=[...Array(5)].map(()=>new Array(rows));
+    this.buf=[...Array(6)].map(()=>new Array(cols));
+    this.out=[...Array(6)].map(()=>new Array(rows));
     if(!this.ready){this.ready=true;if(!this.opt.onShow)this.t0=performance.now()}
     if(RM)this.draw(performance.now(),true);
   }
   loop(){if(this.raf)return;const f=now=>{this.raf=0;if(!this.on)return;if(this.ready&&this.t0!==undefined)this.draw(now);this.raf=requestAnimationFrame(f)};this.raf=requestAnimationFrame(f)}
   draw(now,still){
     const {ctx,cols,rows,cw,ch,cov,seed,rev,buf,out,near}=this;
-    const ms=still?1e6:now-this.t0,t=ms/1000,col=colors(now);
+    const ms=still?1e6:now-this.t0,t=ms/1000,col=plateColors(this.host,this.cc,now);
     if(!still&&now-this.last>2600&&now-this.auto>2700&&ms>1900){this.auto=now;this.ring(Math.random()*cols,rows*(.15+Math.random()*.6))}
     this.rings=this.rings.filter(r=>now-r.t<2000);
     const rings=this.rings,mx=this.mx,my=this.my;
     for(let y=0;y<rows;y++){
-      for(let b=0;b<5;b++)buf[b].fill(' ');
+      for(let b=0;b<6;b++)buf[b].fill(' ');
       const py=y*ch;
       for(let x=0;x<cols;x++){
         const i=y*cols+x,dx=(x-mx)*cw,dy=(y-my)*ch,d=Math.sqrt(dx*dx+dy*dy)/ch;
@@ -96,7 +108,7 @@ class Field{
         const c=cov[i];
         if(c>.27&&ms>=rev[i]-520){
           if(ms<rev[i]){buf[2][x]=rg();continue}
-          if(ex>.42){buf[4][x]=rg();continue}
+          if(ex>.42){buf[5][x]=rg();continue}
           const core=c>.58,set=core?DENSE:MID,k=Math.floor(t*.6+seed[i]*40);
           buf[core?4:3][x]=set[(hash(x,y,k)*set.length)|0];continue;
         }
@@ -107,13 +119,15 @@ class Field{
         const th=.57+(this.opt.calm||0);
         if(v<th)continue;
         const lv=(v-th)/.5,R='.,:;-=+*';
-        buf[ex>.75?4:lv<.22?0:lv<.45?1:lv<.75?2:3][x]=R[Math.min(7,(lv*8)|0)];
+        buf[ex>.75?5:lv<.22?0:lv<.45?1:lv<.75?2:3][x]=R[Math.min(7,(lv*8)|0)];
       }
-      for(let b=0;b<5;b++)out[b][y]=buf[b].join('');
+      for(let b=0;b<6;b++)out[b][y]=buf[b].join('');
     }
     ctx.clearRect(0,0,this.W,this.H);
-    const A=[.12,.24,.46,.88,1];
-    for(let b=0;b<5;b++){ctx.globalAlpha=A[b];ctx.fillStyle=b===4?col.hi:col.fg;const o=out[b];for(let y=0;y<rows;y++){const s=o[y];if(s.trim())ctx.fillText(s,0,y*ch)}}
+    // a faint solid body under the letters, so the name reads even where the glyphs are tiny
+    if(this.opt.body&&ms>900){ctx.globalAlpha=this.opt.body*Math.min(1,(ms-900)/900);ctx.drawImage(this.mask,0,0,this.W,this.H)}
+    const A=[.16,.3,.5,.85,1,1];
+    for(let b=0;b<6;b++){ctx.globalAlpha=A[b];ctx.fillStyle=b===5?col.acc:b===4?col.hi:col.fg;const o=out[b];for(let y=0;y<rows;y++){const s=o[y];if(s.trim())ctx.fillText(s,0,y*ch)}}
     ctx.globalAlpha=1;
   }
 }
@@ -142,7 +156,7 @@ class XField extends Field{
     const nfs=this.opt.fs?this.opt.fs(W):W<560?4.7:W<1000?7.6:10.6;this.nfont=`500 ${nfs}px "JetBrains Mono",ui-monospace,monospace`;
     ctx.font=this.tfont;this.tcw=ctx.measureText('MMMMMMMMMM').width/10;this.tch=Math.round(tfs*1.22*10)/10;
     this.tcols=Math.ceil(W/this.tcw)+1;this.trows=Math.ceil(H/this.tch)+1;
-    const gy=W<700?.5:.56;this.gyp=H*gy;this.S=Math.min((gy-.11)*H/2.25,W*.5/1.35);this.cxp=W/2;
+    const gy=this.opt.gy||(W<700?.5:.56);this.gyp=H*gy;this.S=Math.min((gy-.11)*H/2.25,W*.5/1.35);this.cxp=W/2;
     const n=this.tcols*this.trows;
     this.zb=new Float32Array(n);this.pid=new Int32Array(n);this.lay=new Int16Array(n);this.chr=new Array(n);
     this.mark=new Uint8Array(XCOL.length);this.tmp=new Array(Math.max(this.tcols,this.cols));
@@ -164,7 +178,9 @@ class XField extends Field{
     }
     this.nb=[x0,x1,y0,y1];
     const pad=Math.max(14,(x1-x0+1)*cw*.045),tb=W<560?20:26;
-    this.win={x:Math.round(x0*cw-pad),y:Math.round(y0*ch-pad-tb),w:Math.round((x1-x0+1)*cw+pad*2),h:Math.round((y1-y0+1)*ch+pad*2+tb),tb};
+    // never narrower than the title bar needs; stays centered on the name
+    const ww=Math.max((x1-x0+1)*cw+pad*2,Math.min(W*.9,tb<24?230:300)),cx=(x0+x1+1)/2*cw;
+    this.win={x:Math.round(cx-ww/2),y:Math.round(y0*ch-pad-tb),w:Math.round(ww),h:Math.round((y1-y0+1)*ch+pad*2+tb),tb};
   }
   build(){
     const S=this.S,D=S*S/(this.tcw*this.tch),rnd=mul32(7),TAU=Math.PI*2,Y0=.22,Y1=2,Rb=.95;
@@ -283,7 +299,8 @@ class XField extends Field{
     if(op<1)return;
     const fs=win.tb<24?9:11;ctx.font=`500 ${fs}px "JetBrains Mono",ui-monospace,monospace`;ctx.textBaseline='middle';
     ctx.fillStyle='rgba(150,160,185,.75)';ctx.fillText('christian_corrales.py',win.x+12,win.y+win.tb/2+1);
-    const run=tr('rodando','running'),rw=ctx.measureText(run).width;
+    // the label goes away before it can collide with the file name
+    const run=win.w-24-ctx.measureText('christian_corrales.py').width>ctx.measureText(' ● running').width+fs*2?tr('rodando','running'):'',rw=ctx.measureText(run).width;
     ctx.fillText(run,win.x+win.w-12-rw,win.y+win.tb/2+1);
     ctx.fillStyle=Math.sin(t*4)>-.2?'#ffd34d':'#7a5a1a';ctx.fillText('●',win.x+win.w-12-rw-fs*1.4,win.y+win.tb/2+1);
     ctx.fillStyle='rgba(140,150,175,.3)';ctx.fillRect(win.x+1,win.y+win.tb,win.w-2,1);
@@ -301,6 +318,8 @@ class XField extends Field{
       lay[i]=xl(HUE[k],core?1:.62);
       chr[i]=ph-Math.floor(ph)<.07?rg():(core?DENSE:MID)[(hash(x,y,Math.floor(t*.6+seed[i]*40))*(core?DENSE:MID).length)|0];
     }
+    // faint solid letters under the glyphs, so the name reads at this small size
+    if(this.mask&&nm>0){ctx.globalAlpha=.16*Math.min(1,nm/700);ctx.drawImage(this.mask,0,0,this.W,this.H);ctx.globalAlpha=1}
     ctx.font=this.nfont;
     this.paint(lay,chr,x0,x1+1,y0n,y1n+1,cols,cw,ch,false);
   }
@@ -506,15 +525,15 @@ function artGit(ms){
 artGit.w=44;
 
 const ACTS=[
- {pal:{bg:'#050c07',fg:'#4cbf6a',hi:'#c4ffd2'},art:artCRT,still:9000},
- {pal:{bg:'#060b18',fg:'#6f9ff0',hi:'#d6e4ff'},art:artMeter,still:6500},
- {pal:{bg:'#170e06',fg:'#e39342',hi:'#ffdcae'},art:artLoad,still:7000},
- {pal:{bg:'#03110f',fg:'#32bcad',hi:'#c6fff6'},art:artPix,still:3500},
- {pal:{bg:'#0e0a1c',fg:'#a08df7',hi:'#e6e0ff'},art:artFailover,still:11000},
- {pal:{bg:'#170810',fg:'#ec6a85',hi:'#ffd6df'},art:artObs,still:5400},
- {pal:{bg:'#0d0e05',fg:'#c2cf4e',hi:'#f6ffc8'},art:artAI,still:9000},
- {pal:{bg:'#0a0d10',fg:'#2cc5d6',hi:'#d4f9fd'},art:artVolte,still:7400},
- {pal:{bg:'#0c0c0c',fg:'#b8b8b8',hi:'#ffffff'},art:artGit,still:16000}
+ {art:artCRT,still:9000},
+ {art:artMeter,still:6500},
+ {art:artLoad,still:7000},
+ {art:artPix,still:3500},
+ {art:artFailover,still:11000},
+ {art:artObs,still:5400},
+ {art:artAI,still:9000},
+ {art:artVolte,still:7400},
+ {art:artGit,still:16000}
 ];
 
 function parse(lines,w){
@@ -529,88 +548,55 @@ function parse(lines,w){
 const esc=c=>c==='<'?'&lt;':c==='>'?'&gt;':c==='&'?'&amp;':c;
 function toHTML(g){let s='';for(const row of g){let k=0;for(const [c,kk] of row){if(kk!==k){if(k===1)s+='</b>';else if(k===2)s+='</i>';if(kk===1)s+='<b>';else if(kk===2)s+='<i>';k=kk}s+=esc(c)}if(k===1)s+='</b>';else if(k===2)s+='</i>';s+='\n'}return s}
 
-/* ---------- story engine ---------- */
-const story=$('#historia'),pre=$('#art'),cap=$('.caption'),bar=$('#bar'),rings=$('.rings'),disp=$('#disp'),hint=$('#hint'),actsNav=$('.acts');
-story.style.setProperty('--acts',ACTS.length);
-const chaps=$$('.chap',cap);chaps.forEach(c=>{const h=$('h3',c);h.dataset.t=h.textContent});
-ACTS.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i).padStart(2,'0');b.setAttribute('role','tab');b.setAttribute('aria-controls','cap-'+i);b.setAttribute('aria-label',$('h3',chaps[i]).dataset.t);b.onclick=()=>{const span=story.offsetHeight-innerHeight;scrollTo({top:story.offsetTop+span*(i+.5)/ACTS.length,behavior:RM?'auto':'smooth'})};actsNav.appendChild(b)});
-const navBtns=$$('button',actsNav);
-let cur=-1,actT0=0,swT=-1e9,prevG=null,lastG=null,storyOn=false,capTm=0;
-function fill(i){
-  chaps.forEach((c,k)=>c.classList.toggle('on',k===i));const h=$('h3',chaps[i]);scrambleTo(h,h.dataset.t);
+/* ---------- journey: every chapter card plays its own drawing while on screen ---------- */
+const tiles=$$('.chap .art').map((pre,i)=>({pre,a:ACTS[i],i,on:false,t0:performance.now()-ACTS[i].still}));
+function fitTile(T,g){
+  // grid is 44x16 at 3.15cqw: scale narrow or short drawings up, never past the card
+  const w=T.a.art.w||ART_W,h=g.h||ART_H,k=Math.min(1.35,92/(1.89*w),64/(3.78*h));
+  if(T.k!==k){T.k=k;T.pre.style.setProperty('--k',k.toFixed(3))}
 }
-function go(i,quiet){
-  const now=performance.now();prevG=quiet?null:lastG;cur=i;actT0=now;swT=now;
-  navBtns.forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-selected',k===i)});
-  fit();
-  if(quiet){fill(i);return}
-  cap.classList.add('out');clearTimeout(capTm);capTm=setTimeout(()=>{fill(i);cap.classList.remove('out')},240);
-  if(!RM){rings.classList.remove('go');void rings.offsetWidth;rings.classList.add('go')}
-  if(RM)renderArt(now);
-}
-// zoom each drawing to fill the stage: narrow/short arts get bigger, never past the box
-function fit(){
-  const a=ACTS[cur];if(!a)return;
-  const base=pre.offsetHeight,avail=pre.parentElement.clientHeight;if(!base)return;
-  const k=Math.min(1.34,ART_W/(a.art.w||ART_W),avail/(base*(a._h||ART_H)/ART_H)*.94);
-  pre.style.setProperty('--k',Math.max(.55,k).toFixed(3));
-}
-addEventListener('resize',fit);
-function renderArt(now){
-  const a=ACTS[cur],g=parse(a.art(RM?a.still:now-actT0),a.art.w);
-  if(!a._h||g.h>a._h){a._h=g.h;fit()}
-  let out=g;const k=(now-swT)/720;
-  if(prevG&&k<1&&!RM){
-    const e=k*1.4;
-    out=g.map((row,y)=>row.map((cell,x)=>{const o=prevG[y][x];if(cell[0]===' '&&o[0]===' ')return cell;const h=hash(x,y,cur*7+1);if(h<e-.4)return cell;if(h<e)return[rg(),Math.random()<.35?1:0];return o}));
-    disp.setAttribute('scale',(10*(1-k)).toFixed(2));pre.classList.add('warp');
-  }else{if(prevG){prevG=null;pre.classList.remove('warp')}}
-  lastG=out;pre.innerHTML=toHTML(out);
-}
+function renderTile(T,now){const g=parse(T.a.art(RM?T.a.still:now-T.t0),T.a.art.w);fitTile(T,g);T.pre.innerHTML=toHTML(g)}
+const tio=new IntersectionObserver(es=>{for(const e of es){const T=tiles.find(x=>x.pre===e.target);T.on=e.isIntersecting}},{rootMargin:'80px 0px'});
+tiles.forEach(T=>{renderTile(T,performance.now());tio.observe(T.pre)});
 let lastF=0;
-function tick(now){requestAnimationFrame(tick);if(!storyOn||RM)return;if(now-lastF<40)return;lastF=now;renderArt(now)}
-function onScroll(){
-  const r=story.getBoundingClientRect(),span=r.height-innerHeight,p=clamp(-r.top/span,0,1);
-  bar.style.transform=`scaleX(${p})`;
-  const i=Math.min(ACTS.length-1,Math.floor(p*ACTS.length));
-  const mid=innerHeight*.5,inS=r.top<mid&&r.bottom>mid;
-  setPal(inS?ACTS[i].pal:DEF);
-  hint.classList.toggle('off',p>.04);
-  if(i!==cur)go(i,cur===-1);
-}
-let sq=0;addEventListener('scroll',()=>{if(!sq){sq=1;requestAnimationFrame(()=>{sq=0;onScroll()})}},{passive:true});
-addEventListener('resize',onScroll);
-new IntersectionObserver(([en])=>{storyOn=en.isIntersecting;if(storyOn&&RM)renderArt(performance.now())}).observe(story);
-onScroll();renderArt(performance.now());requestAnimationFrame(tick);
+function tick(now){requestAnimationFrame(tick);if(RM||now-lastF<40)return;lastF=now;for(const T of tiles)if(T.on)renderTile(T,now)}
+if(!RM)requestAnimationFrame(tick);
 
-/* ---------- nav path / reveals / scramble ---------- */
-const pathEl=$('#path'),navLinks=$$('.nav ul a');
-const secObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const p=e.target.dataset.path;if(pathEl.textContent!==p)scrambleTo(pathEl,p,400);navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}},{rootMargin:'-48% 0px -48% 0px'});
-$$('[data-path]').forEach(s=>secObs.observe(s));
+/* ---------- nav highlight / reveals ---------- */
+const navLinks=$$('.topo nav a');
+const secObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))},{rootMargin:'-45% 0px -50% 0px'});
+$$('main section[id]').forEach(s=>secObs.observe(s));
 const rv=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target);const v=$('.v',e.target);if(v)setTimeout(()=>scrambleTo(v,v.dataset.v,900),120)}},{threshold:.15});
 $$('.reveal').forEach((el,i)=>{if(el.classList.contains('stat'))el.style.transitionDelay=(i%4)*.08+'s';rv.observe(el)});
-const sc=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){sc.unobserve(e.target);const t=$('.t',e.target);if(t)scrambleTo(t,t.textContent,800)}},{threshold:.6});
-$$('[data-scramble]').forEach(h=>sc.observe(h));
 
 /* experience toggles */
 $$('.tog').forEach(b=>b.addEventListener('click',()=>{const li=b.closest('li'),o=li.classList.toggle('open'),n=+b.dataset.n;b.textContent=o?tr('- recolher','- show less'):tr(`+ mostrar mais ${n} ${n>1?'linhas':'linha'}`,`+ show ${n} more ${n>1?'lines':'line'}`)}));
 
 /* mail copy */
-$('#mail').addEventListener('click',e=>{const t=e.target;if(t.id==='mailgo'){e.preventDefault();navigator.clipboard?.writeText('chriscorrales29@gmail.com').then(()=>{t.textContent=tr('copiado ✓','copied ✓');setTimeout(()=>t.textContent=tr('copiar','copy'),1800)})}});
+$('#mailgo')?.addEventListener('click',e=>{const t=e.currentTarget;navigator.clipboard?.writeText('chriscorrales29@gmail.com').then(()=>{t.textContent=tr('copiado ✓','copied ✓');setTimeout(()=>t.textContent=tr('copiar','copy'),1800)})});
 
-/* hero typing + fields */
-const roleTxt='ai engineer',roleEl=$('#role');
+/* hero badge: tilts toward the pointer, like an object you can pick up */
+const obj=$('.obj');
+if(obj&&!RM){
+  let down=false;
+  const tilt=e=>{const r=obj.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,m=down?22:9;obj.style.setProperty('--ry',(x*m).toFixed(2)+'deg');obj.style.setProperty('--rx',(-y*m).toFixed(2)+'deg')};
+  const rest=()=>{down=false;obj.classList.remove('drag');obj.style.setProperty('--rx','0deg');obj.style.setProperty('--ry','0deg')};
+  obj.addEventListener('pointerdown',e=>{down=true;obj.classList.add('drag');tilt(e)});
+  obj.addEventListener('pointermove',e=>{if(down||e.pointerType==='mouse')tilt(e)});
+  addEventListener('pointerup',()=>{if(down)rest()});obj.addEventListener('pointerleave',()=>{if(!down)rest()});obj.addEventListener('pointercancel',rest);
+}
+
+/* hero typing + badge */
+const roleTxt=XMAS?'ai engineer · '+tr('feliz natal','merry christmas'):'ai engineer',roleEl=$('#role');
 function typeRole(wait){if(RM){roleEl.textContent=roleTxt;return}let i=0;const f=()=>{roleEl.textContent=roleTxt.slice(0,++i);if(i<roleTxt.length)setTimeout(f,38+Math.random()*50)};setTimeout(f,wait)}
 const fonts=Promise.race([Promise.all([document.fonts.load('100px Anton'),document.fonts.load('500 12px "JetBrains Mono"')]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
 fonts.then(()=>{
-  const ANTON='Anton, Impact, "Arial Narrow", sans-serif';
-  const hero={font:ANTON,lines:()=>['CHRISTIAN','CORRALES'],region:(W,H)=>W<700?{x:W*.05,y:H*.15,w:W*.9,h:H*.4}:{x:W*.07,y:H*.14,w:W*.86,h:H*.52}};
-  // in December the name moves below the tree, into its own window
-  if(XMAS){hero.region=(W,H)=>W<700?{x:W*.1,y:H*.56,w:W*.8,h:H*.125}:{x:W*.29,y:H*.615,w:W*.42,h:H*.17};hero.fs=W=>W<560?4.4:W<1000?5:6}
-  if(XMAS){hero.onName=()=>{const s=$('.hero-top span');if(s)scrambleTo(s,tr('// feliz natal · ','// merry christmas · ')+new Date().getFullYear(),900)};new XField($('#hero'),hero)}
-  else new Field($('#hero'),hero);
-  new Field($('#contato'),{font:ANTON,onShow:true,calm:.06,lines:(W)=>PT?(W<700?['FALA','COMIGO']:['VAMOS','CONVERSAR?']):["LET'S",'TALK'],region:(W,H)=>W<700?{x:W*.05,y:H*.1,w:W*.9,h:H*.3}:{x:W*.1,y:H*.07,w:W*.8,h:H*.36}});
-  typeRole(XMAS&&!RM?XT.name+600:900);
+  const ANTON='Anton, Impact, "Arial Narrow", sans-serif',badge=$('#badge');
+  const opt={font:ANTON,body:.13,lines:()=>['CHRISTIAN','CORRALES'],region:(W,H)=>({x:W*.08,y:H*.19,w:W*.84,h:H*.62}),fs:W=>W<420?4.2:4.9};
+  // in December the badge holds the tree, and the name opens in a window under it
+  if(XMAS){$('.apresentacao').classList.add('xmas-on');Object.assign(opt,{gy:.6,body:0,region:(W,H)=>({x:W*.1,y:H*.71,w:W*.8,h:H*.2}),fs:W=>W<420?3.8:4.4});new XField(badge,opt)}
+  else new Field(badge,opt);
+  typeRole(XMAS&&!RM?XT.name+600:700);
 });
 
 /* language switch: remember the choice so the root page stops redirecting */
