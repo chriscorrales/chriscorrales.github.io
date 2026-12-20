@@ -14,12 +14,27 @@ const padV=(s,n)=>s+rep(' ',n-vlen(s));
 const ctr=(s,n)=>padV(rep(' ',Math.floor((n-vlen(s))/2))+s,n);
 
 /* ---------- palette ---------- */
-const DEF={bg:'#110c07',fg:'#c98a4b',hi:'#ffd9a0'};
-let palKey='';
+// colors live in CSS (theme + accent); the canvases read them from there
+const DEF={bg:'#111111',fg:'#bdbdbd',hi:'#f3f3f3',acc:'#f7b0cc'};
 const meta=$('meta[name=theme-color]');
-function setPal(p){const k=p.bg+p.fg;if(k===palKey)return;palKey=k;root.style.setProperty('--bg',p.bg);root.style.setProperty('--fg',p.fg);root.style.setProperty('--hi',p.hi);meta.content=p.bg}
-let cc={t:-1e9,fg:DEF.fg,hi:DEF.hi};
-function colors(now){if(now-cc.t>50){const cs=getComputedStyle(root);cc={t:now,fg:cs.getPropertyValue('--fg').trim()||DEF.fg,hi:cs.getPropertyValue('--hi').trim()||DEF.hi}}return cc}
+let cc={t:-1e9,...DEF};
+function colors(now){if(now-cc.t>50){const cs=getComputedStyle(root),g=(k,d)=>cs.getPropertyValue(k).trim()||d;cc={t:now,fg:g('--fg',DEF.fg),hi:g('--hi',DEF.hi),acc:g('--acc',DEF.acc)}}return cc}
+
+/* ---------- preview: accent colors and light/dark (?cor=verde&tema=claro also work) ---------- */
+const ACC=[['rosa','#f7b0cc','#b7086f'],['magenta','#f8a8f0','#a905a4'],['roxo','#d0bcf7','#840be5'],['verde','#50ea80','#087c38'],['laranja','#f8b796','#a34907'],['vermelho','#f7b4b1','#c0072b'],['ciano','#4fddf5','#0b7388']];
+{
+  const bar=document.createElement('div');bar.className='paleta';bar.setAttribute('role','group');bar.setAttribute('aria-label',tr('Cores (prévia)','Colors (preview)'));
+  const lab=document.createElement('span');lab.className='nome';bar.append(lab);
+  const cur=()=>root.dataset.accent||'rosa',light=()=>root.dataset.theme==='light';
+  const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+  const modo=document.createElement('button');modo.type='button';modo.className='modo';
+  const sync=()=>{lab.textContent=cur();modo.textContent=light()?tr('escuro','dark'):tr('claro','light');meta.content=light()?'#f3f3f3':'#111111';
+    for(const b of $$('button[data-a]',bar)){const a=ACC.find(x=>x[0]===b.dataset.a);b.style.setProperty('--sw',light()?a[2]:a[1]);b.setAttribute('aria-pressed',b.dataset.a===cur())}};
+  for(const [n] of ACC){const b=document.createElement('button');b.type='button';b.dataset.a=n;b.title=n;b.setAttribute('aria-label',n);
+    b.onclick=()=>{if(n==='rosa')delete root.dataset.accent;else root.dataset.accent=n;save('accent',n);sync()};bar.append(b)}
+  modo.onclick=()=>{if(light())delete root.dataset.theme;else root.dataset.theme='light';save('tema',light()?'claro':'escuro');sync()};
+  bar.append(modo);document.body.append(bar);sync();
+}
 
 /* ---------- scramble text ---------- */
 function scrambleTo(el,txt,dur=700){
@@ -73,8 +88,8 @@ class Field{
     this.near=new Uint8Array(n);
     for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++)if(this.cov[yy*cols+xx]>.27)
       for(let dy=-1;dy<=1;dy++)for(let dx=-2;dx<=2;dx++){const a=yy+dy,b=xx+dx;if(a>=0&&b>=0&&a<rows&&b<cols)this.near[a*cols+b]=1}
-    this.buf=[...Array(5)].map(()=>new Array(cols));
-    this.out=[...Array(5)].map(()=>new Array(rows));
+    this.buf=[...Array(6)].map(()=>new Array(cols));
+    this.out=[...Array(6)].map(()=>new Array(rows));
     if(!this.ready){this.ready=true;if(!this.opt.onShow)this.t0=performance.now()}
     if(RM)this.draw(performance.now(),true);
   }
@@ -86,7 +101,7 @@ class Field{
     this.rings=this.rings.filter(r=>now-r.t<2000);
     const rings=this.rings,mx=this.mx,my=this.my;
     for(let y=0;y<rows;y++){
-      for(let b=0;b<5;b++)buf[b].fill(' ');
+      for(let b=0;b<6;b++)buf[b].fill(' ');
       const py=y*ch;
       for(let x=0;x<cols;x++){
         const i=y*cols+x,dx=(x-mx)*cw,dy=(y-my)*ch,d=Math.sqrt(dx*dx+dy*dy)/ch;
@@ -96,9 +111,9 @@ class Field{
         const c=cov[i];
         if(c>.27&&ms>=rev[i]-520){
           if(ms<rev[i]){buf[2][x]=rg();continue}
-          if(ex>.42){buf[4][x]=rg();continue}
+          if(ex>.42){buf[5][x]=rg();continue}
           const core=c>.58,set=core?DENSE:MID,k=Math.floor(t*.6+seed[i]*40);
-          buf[core?4:3][x]=set[(hash(x,y,k)*set.length)|0];continue;
+          buf[core?4:5][x]=set[(hash(x,y,k)*set.length)|0];continue;   // white core, accent rim
         }
         if(near[i]&&ex<.3&&ms>900)continue;
         const px=x*cw;
@@ -107,13 +122,13 @@ class Field{
         const th=.57+(this.opt.calm||0);
         if(v<th)continue;
         const lv=(v-th)/.5,R='.,:;-=+*';
-        buf[ex>.75?4:lv<.22?0:lv<.45?1:lv<.75?2:3][x]=R[Math.min(7,(lv*8)|0)];
+        buf[ex>.75?5:lv<.22?0:lv<.45?1:lv<.75?2:3][x]=R[Math.min(7,(lv*8)|0)];
       }
-      for(let b=0;b<5;b++)out[b][y]=buf[b].join('');
+      for(let b=0;b<6;b++)out[b][y]=buf[b].join('');
     }
     ctx.clearRect(0,0,this.W,this.H);
-    const A=[.12,.24,.46,.88,1];
-    for(let b=0;b<5;b++){ctx.globalAlpha=A[b];ctx.fillStyle=b===4?col.hi:col.fg;const o=out[b];for(let y=0;y<rows;y++){const s=o[y];if(s.trim())ctx.fillText(s,0,y*ch)}}
+    const A=[.12,.24,.46,.88,1,1];
+    for(let b=0;b<6;b++){ctx.globalAlpha=A[b];ctx.fillStyle=b===5?col.acc:b===4?col.hi:col.fg;const o=out[b];for(let y=0;y<rows;y++){const s=o[y];if(s.trim())ctx.fillText(s,0,y*ch)}}
     ctx.globalAlpha=1;
   }
 }
@@ -574,7 +589,6 @@ function onScroll(){
   bar.style.transform=`scaleX(${p})`;
   const i=Math.min(ACTS.length-1,Math.floor(p*ACTS.length));
   const mid=innerHeight*.5,inS=r.top<mid&&r.bottom>mid;
-  setPal(inS?ACTS[i].pal:DEF);
   hint.classList.toggle('off',p>.04);
   if(i!==cur)go(i,cur===-1);
 }
