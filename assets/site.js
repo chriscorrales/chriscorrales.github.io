@@ -602,7 +602,7 @@ $$('.tog').forEach(b=>b.addEventListener('click',()=>{const li=b.closest('li'),o
 $('#mail').addEventListener('click',e=>{const t=e.target;if(t.id==='mailgo'){e.preventDefault();navigator.clipboard?.writeText('chriscorrales29@gmail.com').then(()=>{t.textContent=tr('copiado ✓','copied ✓');setTimeout(()=>t.textContent=tr('copiar','copy'),1800)})}});
 
 /* hero typing + fields */
-const roleTxt='ai engineer',roleEl=$('#role');
+const roleTxt='senior software engineer',roleEl=$('#role');
 function typeRole(wait){if(RM){roleEl.textContent=roleTxt;return}let i=0;const f=()=>{roleEl.textContent=roleTxt.slice(0,++i);if(i<roleTxt.length)setTimeout(f,38+Math.random()*50)};setTimeout(f,wait)}
 const fonts=Promise.race([Promise.all([document.fonts.load('100px Anton'),document.fonts.load('500 12px "JetBrains Mono"')]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
 fonts.then(()=>{
