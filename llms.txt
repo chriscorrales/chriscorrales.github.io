@@ -1,8 +1,8 @@
 # Christian Corrales
 
-> Christian Rodrigo Corrales is a Senior Software Engineer based in Sorocaba, Brazil, with more than 7 years of experience, and is studying to become an AI Engineer. He puts AI into production systems: LLM assistants connected through MCP and Claude automations, on top of Node.js and TypeScript back-ends. He works at Jusfy (since October 2024, remote) and co-founded Volte, a digital loyalty card for local businesses.
+> Christian Rodrigo Corrales is a Senior Software Engineer based in Brazil, with more than 7 years of experience, and is studying to become an AI Engineer. He puts AI into production systems: LLM assistants connected through MCP and Claude automations, on top of Node.js and TypeScript back-ends. He works at Jusfy (since October 2024, remote) and co-founded Volte, a digital loyalty card for local businesses.
 
-Em português: Christian Corrales é Senior Software Engineer em Sorocaba (SP) e estuda para se tornar AI Engineer. Coloca IA em produção com assistentes de LLM ligados por MCP e automações com Claude, sobre back-ends em Node.js e TypeScript. Trabalha na Jusfy e é cofundador da Volte. Versão do site em português: https://chriscorrales.github.io/pt/
+Em português: Christian Corrales é Senior Software Engineer no Brasil e estuda para se tornar AI Engineer. Coloca IA em produção com assistentes de LLM ligados por MCP e automações com Claude, sobre back-ends em Node.js e TypeScript. Trabalha na Jusfy e é cofundador da Volte. Versão do site em português: https://chriscorrales.github.io/pt/
 
 ## AI in production
 
