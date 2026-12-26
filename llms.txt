@@ -25,8 +25,9 @@ AI: LLMs, Claude (routines, skills, code review), MCP, Gemini, Grok. Back end: N
 
 ## Links
 
-- [Portfolio (English)](https://chriscorrales.github.io/): the full journey, numbers and FAQ
-- [Portfólio (português)](https://chriscorrales.github.io/pt/)
+- [Portfolio (English)](https://chriscorrales.github.io/): numbers, experience, stack, latest posts and videos
+- [Journey and FAQ](https://chriscorrales.github.io/journey/): the career told chapter by chapter, plus frequently asked questions
+- [Portfólio (português)](https://chriscorrales.github.io/pt/) · [Trajetória e perguntas frequentes](https://chriscorrales.github.io/pt/trajetoria/)
 - [LinkedIn](https://www.linkedin.com/in/corraleschristian/)
 - [GitHub](https://github.com/chriscorrales)
 - [Volte](https://volte.app.br)

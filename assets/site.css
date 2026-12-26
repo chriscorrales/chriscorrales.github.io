@@ -223,3 +223,30 @@ footer a:hover{color:var(--hi)}
 .tema svg{width:15px;height:15px}
 .tema .lua,[data-theme=light] .tema .sol{display:none}
 [data-theme=light] .tema .lua{display:block}
+
+/* home: "know my journey" teaser */
+.jr{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(36px,6vw,90px);align-items:center}
+.jr-go{display:inline-flex;gap:10px;align-items:center;margin-top:10px;padding:10px 16px;border:1px dashed var(--line);color:var(--hi);text-decoration:none;font-size:13.5px;transition:border-color .2s}
+.jr-go .d{color:var(--acc)}
+.jr-go .go{transition:transform .2s,color .2s}
+.jr-go:hover,.jr-go:focus-visible{border-color:var(--acc)}
+.jr-go:hover .go,.jr-go:focus-visible .go{color:var(--acc);transform:translateX(4px)}
+.jr-card{display:block;text-decoration:none;color:inherit}
+.jr-card .term{transition:border-color .25s}
+.jr-card:hover .term,.jr-card:focus-visible .term{border-color:var(--acc)}
+.jr-log{list-style:none;margin:0;padding:16px 18px 8px;font-size:13px;display:grid;gap:8px}
+.jr-log li{display:grid;grid-template-columns:5ch 1fr auto;gap:14px}
+.jr-log .y{color:var(--acc)}
+.jr-log .t{color:var(--hi)}
+.jr-log .w{color:var(--dim)}
+.jr-cmd{margin:0;padding:8px 18px 16px;font-size:13px;color:var(--fg)}
+.jr-cmd::before{content:'$ ';color:var(--acc)}
+@media (max-width:880px){.jr{grid-template-columns:1fr}}
+@media (max-width:480px){.jr-log li{grid-template-columns:5ch 1fr}.jr-log .w{display:none}}
+
+/* journey page intro */
+.jr-intro{padding-bottom:clamp(24px,4vw,48px)}
+.jr-crumb{margin:0 0 22px;font-size:12.5px;letter-spacing:.08em;color:var(--dim)}
+.jr-crumb a{color:var(--acc);text-decoration:none}
+.jr-intro .lead{margin-bottom:16px;max-width:26ch}
+.jr-sub{margin:0;max-width:62ch;font-size:14px;line-height:1.75;color:var(--fg)}

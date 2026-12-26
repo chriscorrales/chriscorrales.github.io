@@ -168,85 +168,6 @@
    "founder": {
     "@id": "https://chriscorrales.github.io/#person"
    }
-  },
-  {
-   "@type": "FAQPage",
-   "@id": "https://chriscorrales.github.io/#faq",
-   "inLanguage": "en",
-   "mainEntity": [
-    {
-     "@type": "Question",
-     "name": "Who is Christian Corrales?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "Christian Rodrigo Corrales is a Senior Software Engineer based in Brazil, with more than 7 years of experience, and is studying to become an AI Engineer. He puts AI into production systems: LLM assistants connected through MCP and Claude automations. He works at Jusfy and co-founded Volte, a digital loyalty card for local businesses."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "What does he do with AI?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "At Volte, he built an assistant with Grok and Gemini connected to the platform through MCP, where customers handle tasks in the chat: manual work dropped 26%. At Jusfy, he built Claude routines that update 130+ vulnerable dependencies a month and run code review on 5 repositories; 4 other teams copied the routine."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "What is he an expert in?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "AI applied to products and to software development (LLMs, MCP and Claude automations), plus the foundation that makes it work in production: Node.js and TypeScript back-ends, payments (checkout, Pix, gateways with fallback), high traffic and observability."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "What technologies does he use?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "For AI, Claude (routines and skills), Gemini, Grok and MCP. On the back end, Node.js, TypeScript, NestJS and PostgreSQL on AWS (ECS, RDS, S3, SQS, SNS and CloudFront), with Redis and Docker. He has also worked with Fastify, Bun, Hono, PHP with Laravel, React, Next.js and React Native."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "Where does Christian Corrales work?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "At Jusfy, since October 2024, remotely, on the Payments and Case Management teams. Before that, he spent four and a half years on Eduzz's Checkout (2020 to 2024) and started at Tegra Soluções Digitais (2019 to 2020). He is also the co-founder of Volte."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "What results has he delivered?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "With AI, 26% less manual work at Volte and more than 130 vulnerable dependencies updated a month at Jusfy. Before that, at Eduzz, he took checkout from 10k to more than 30k concurrent users and shipped Pix, Brazil's instant payments, when it launched. At Jusfy, the fallback between gateways kept more than 130 subscriptions going when Pagarme went down."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "What is Volte?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "Volte (volte.app.br) is a digital loyalty card for local businesses. The card lives on the customer's phone, in the browser, Google Wallet or Apple Wallet, and stamps are given by NFC, QR Code or by hand. Christian is a co-founder: he handles sales and builds the product, including the AI assistant connected through MCP."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "Where did he study?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "He holds a technology degree in Systems Analysis and Development from Fatec Sorocaba (2016 to 2020). In 2018, he won the BeTheBoss Fatec Sebrae award."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "How can I contact Christian Corrales?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "By email at chriscorrales29@gmail.com or on LinkedIn (linkedin.com/in/corraleschristian). His code is on GitHub (github.com/chriscorrales)."
-     }
-    }
-   ]
   }
  ]
 }
@@ -269,9 +190,10 @@
   <a class="brand" href="#hero"><span class="host">cc@portfolio:</span><span class="path" id="path">~</span><span class="cur"></span></a>
   <nav aria-label="Sections">
     <ul>
-      <li><a href="#historia">journey</a></li>
-      <li><a href="#numeros">numbers</a></li>
-      <li><a href="#experiencia">experience</a></li>
+      <!-- @nav-blog -->
+      <li><a href="journey/">journey</a></li>
+      <li><a href="journey/#numeros">numbers</a></li>
+      <li><a href="journey/#experiencia">experience</a></li>
       <li class="keep"><a href="#contato">contact</a></li>
     </ul>
     <div class="lang" role="group" aria-label="Language"><span aria-current="true">en</span><a href="pt/" hreflang="pt-BR" lang="pt-BR" data-lang="pt">pt</a></div><button class="tema" type="button" aria-label="Switch to light theme"><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
@@ -298,8 +220,36 @@
   <div class="down" aria-hidden="true">scroll ↓</div>
 </section>
 
+<!-- @latest -->
+<section id="trajetoria" class="block" data-path="~/journey">
+  <h2 class="h2" data-scramble><span class="n">01</span> <span class="t">know my journey</span><span class="sr"> · from Fatec Sorocaba to Volte, chapter by chapter</span></h2>
+  <div class="jr">
+    <div class="prose reveal">
+      <p class="lead">From my first internship in 2019 to AI in production.</p>
+      <p>I told the story in chapters, each with its own ASCII drawing: the checkout that had to hold the peak, Pix on launch day, the gateway that went down and the Claude routines. The FAQ is on the same page.</p>
+      <a class="jr-go" href="journey/"><span class="d">$</span>open ./journey<span class="go">→</span></a>
+    </div>
+    <a class="jr-card reveal" href="journey/" aria-label="Open the full journey" style="transition-delay:.15s">
+      <div class="term">
+        <div class="term-bar"><i></i><i></i><i></i><span>journey.log</span></div>
+        <ol class="jr-log">
+          <li><span class="y">2016</span><span class="t">hello, world</span><span class="w">Fatec Sorocaba</span></li>
+          <li><span class="y">2019</span><span class="t">first job</span><span class="w">Tegra</span></li>
+          <li><span class="y">2020</span><span class="t">holding the peak</span><span class="w">Eduzz</span></li>
+          <li><span class="y">2020</span><span class="t">Pix on day one</span><span class="w">Eduzz</span></li>
+          <li><span class="y">2024</span><span class="t">when the gateway goes down</span><span class="w">Jusfy</span></li>
+          <li><span class="y">2025</span><span class="t">seeing the system</span><span class="w">Jusfy</span></li>
+          <li><span class="y">2025</span><span class="t">AI joins the workflow</span><span class="w">Jusfy</span></li>
+          <li><span class="y">today</span><span class="t">tap, stamped.</span><span class="w">Volte</span></li>
+        </ol>
+        <p class="jr-cmd">open ./journey<span class="cur"></span></p>
+      </div>
+    </a>
+  </div>
+</section>
+
 <section id="whoami" class="block" data-path="~/whoami">
-  <h2 class="h2" data-scramble><span class="n">01</span> <span class="t">whoami</span><span class="sr"> · about Christian Corrales</span></h2>
+  <h2 class="h2" data-scramble><span class="n">02</span> <span class="t">whoami</span><span class="sr"> · about Christian Corrales</span></h2>
   <div class="who">
     <div class="prose reveal">
       <p class="lead">I put AI to work in systems that can't go down.</p>
@@ -324,203 +274,9 @@
   </div>
 </section>
 
-<section id="historia" data-path="~/journey" aria-labelledby="historia-h">
-  <h2 class="sr" id="historia-h">Journey: from Fatec Sorocaba to Volte, chapter by chapter</h2>
-  <div class="stage">
-    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
-    <div class="acts" role="tablist" aria-label="Chapters"></div>
-    <div class="hint" id="hint">scroll ↓ to follow the story</div>
-    <div class="art-wrap">
-      <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
-      <pre id="art" aria-hidden="true"></pre>
-    </div>
-    <div class="caption" aria-live="polite">
-      <article class="chap on" id="cap-0">
-        <div class="when">2016 — 2020 · Fatec Sorocaba</div>
-        <h3>Prologue · hello, world</h3>
-        <p>A technology degree in Systems Analysis and Development at Fatec Sorocaba. In 2018, the <b>BeTheBoss Fatec Sebrae</b> award. Halfway through the course, my first internship.</p>
-        <div class="chips"><span>Systems Analysis</span><span>2016—2020</span><span>BeTheBoss 2018</span></div>
-      </article>
-      <article class="chap" id="cap-1">
-        <div class="when">2019 · Tegra Soluções Digitais</div>
-        <h3>I · First job</h3>
-        <p>I joined as an intern and was hired as a junior developer within 9 months, working directly with clients. When the OCR couldn't read a water meter twice, the app opened a manual field, and support tickets dropped <b>80%</b>. For event check-in, offline-first sync kept the line moving even with the network down.</p>
-        <div class="chips"><span>React Native</span><span>OCR</span><span>Angular + Electron</span><span>C#</span><span>Java</span></div>
-      </article>
-      <article class="chap" id="cap-2">
-        <div class="when">2020 · Eduzz</div>
-        <h3>II · Holding the peak</h3>
-        <p>Four and a half years on Eduzz's Checkout, the payment pages for creators' products. In one big launch, checkout went down; in the next one, it held. With layered caching and rewritten queries, the page went from <b>10k</b> to <b>over 30k</b> concurrent users.</p>
-        <div class="chips"><span>Node.js</span><span>React</span><span>Next.js</span><span>Redis</span><span>CloudFront</span><span>SQL Server</span></div>
-      </article>
-      <article class="chap" id="cap-3">
-        <div class="when">Nov 2020 · Eduzz</div>
-        <h3>III · Pix on day one</h3>
-        <p>When Pix, Brazil's instant payment system, launched, I shipped QR Code and copy-and-paste payments at checkout in 1 to 2 months. More than <b>60k</b> buyers tried to pay with it and <b>10k</b> creators turned it on. Over time, Pix reached <b>16% of purchases</b>.</p>
-        <div class="chips"><span>React</span><span>Next.js</span><span>TypeScript</span><span>Pix</span></div>
-      </article>
-      <article class="chap" id="cap-4">
-        <div class="when">2024 · Jusfy</div>
-        <h3>IV · When the gateway goes down</h3>
-        <p>At Jusfy, billing depended on Pagarme alone. I put Mercado Pago and Stripe behind the same port (ports &amp; adapters), with automatic fallback. In May 2025, Pagarme went down, and <b>more than 130 new subscriptions</b> went through Mercado Pago.</p>
-        <div class="chips"><span>Node.js</span><span>NestJS</span><span>Pagarme</span><span>Mercado Pago</span><span>Stripe</span></div>
-      </article>
-      <article class="chap" id="cap-5">
-        <div class="when">2025 · Jusfy</div>
-        <h3>V · Seeing the system</h3>
-        <p>I brought Sentry and Grafana to all <b>8 teams</b>, with Slack alerts only when it's serious: investigating a production bug went from 1–2 hours to <b>10–15 minutes</b>. I also migrated 8 queues to SQS and SNS, with backoff and DLQ.</p>
-        <div class="chips"><span>Sentry</span><span>Grafana</span><span>SQS · SNS</span><span>Docker</span></div>
-      </article>
-      <article class="chap" id="cap-6">
-        <div class="when">2025 · Jusfy</div>
-        <h3>VI · AI joins the workflow</h3>
-        <p>I built Claude routines that run every Monday morning: they find vulnerable dependencies, open the PR and run the tests. That's <b>130+ updates a month</b>, and <b>4 other teams</b> copied the routine. AI code review runs on <b>5 repositories</b>: a small, low-risk PR arrives pre-approved; a big one arrives with a summary and comments.</p>
-        <div class="chips"><span>Claude</span><span>routines</span><span>skills</span><span>code review</span><span>mutation testing</span></div>
-      </article>
-      <article class="chap" id="cap-7">
-        <div class="when">today · Volte</div>
-        <h3>VII · Tap, stamped.</h3>
-        <p>I co-founded <b>Volte</b>, a digital loyalty card for local businesses. The card lives on the customer's phone, a stamp is an NFC tap, and the shop sees who came back. I handle sales and build the product. I created the AI assistant, with Grok and Gemini connected to the platform through MCP: customers handle tasks in the chat, and manual work dropped <b>26%</b>.</p>
-        <div class="chips"><span>MCP</span><span>Grok</span><span>Gemini</span><span>NFC</span><span>Wallet</span><a href="https://volte.app.br" target="_blank" rel="noopener">volte.app.br ↗</a></div>
-      </article>
-      <article class="chap" id="cap-8">
-        <div class="when">and now</div>
-        <h3>VIII · Next chapter</h3>
-        <p>Today I'm at <b>Jusfy</b> and building <b>Volte</b>. The next commits are AI: LLMs, MCP and automations running in production, on top of systems that hold the peak.</p>
-        <div class="chips"><a href="#contato">let's talk →</a></div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section id="numeros" class="block" data-path="~/numbers">
-  <h2 class="h2" data-scramble><span class="n">02</span> <span class="t">by the numbers</span><span class="sr"> · results and impact</span></h2>
-  <div class="stats">
-    <div class="stat reveal"><div class="v" data-v="-26%">-26%</div><div class="k">manual work on the platform with the AI assistant connected through MCP</div><div class="s">volte · Grok + Gemini</div></div>
-    <div class="stat reveal"><div class="v" data-v="130+">130+</div><div class="k">vulnerable dependencies updated a month by Claude routines</div><div class="s">jusfy · copied by 4 teams</div></div>
-    <div class="stat reveal"><div class="v" data-v="5 repos">5 repos</div><div class="k">with AI code review: business rules, security and mutation testing</div><div class="s">jusfy · Claude routines</div></div>
-    <div class="stat reveal"><div class="v" data-v="106k">106k</div><div class="k">impressions on a LinkedIn post of mine about AI</div><div class="s">Oct 2026 · 99% outside my network</div></div>
-    <div class="stat reveal"><div class="v" data-v="30,000+">30,000+</div><div class="k">concurrent users at checkout, which used to handle 10k</div><div class="s">eduzz · layered caching</div></div>
-    <div class="stat reveal"><div class="v" data-v="8/8">8/8</div><div class="k">teams using the monitoring I led: production bugs from 1–2 h to 10–15 min</div><div class="s">jusfy · Sentry + Grafana</div></div>
-    <div class="stat reveal"><div class="v" data-v="99.999%">99.999%</div><div class="k">availability on the SRE dashboard I built with the infra team</div><div class="s">jusfy · 36 days measured</div></div>
-    <div class="stat reveal"><div class="v" data-v="73→81%">73→81%</div><div class="k">card conversion with the payment orchestrator</div><div class="s">eduzz · PSP fee from 5% to 3%</div></div>
-  </div>
-</section>
-
-<section id="experiencia" class="block" data-path="~/experience">
-  <h2 class="h2" data-scramble><span class="n">03</span> <span class="t">git log --career</span><span class="sr"> · work experience</span></h2>
-  <ol class="log">
-    <li class="reveal">
-      <div class="commit">commit 7c1e9a0 <span class="ref">(HEAD -&gt; volte)</span></div>
-      <h3>Co-founder <span class="at">@</span> Volte</h3>
-      <div class="meta">current · Brazil · <a href="https://volte.app.br" target="_blank" rel="noopener">volte.app.br ↗</a></div>
-      <ul class="diff">
-        <li>Built an AI chatbot (Grok and Gemini) connected to the platform through MCP, so customers handle tasks in the chat: <b>26% less manual work</b> on the platform.</li>
-        <li>Co-founded Volte with a partner: a digital loyalty card that lives on the customer's phone (browser, Google Wallet or Apple Wallet), plus a dashboard for the shop to see who comes back.</li>
-        <li>I handle sales and also the product, as a developer.</li>
-        <li class="more">Stamps by NFC tap, QR Code or by hand, with reminders for customers who drifted away and automatic reports for the shop.</li>
-      </ul>
-      <div class="stackline">NFC · Wallet · MCP · Grok · Gemini</div>
-    </li>
-    <li class="reveal">
-      <div class="commit">commit 4b2d811 <span class="ref">(jusfy, current)</span></div>
-      <h3>Senior Software Engineer <span class="at">@</span> Jusfy</h3>
-      <div class="meta"><time datetime="2024-10">Oct 2024</time> — present · remote · Payments and Case Management teams</div>
-      <ul class="diff">
-        <li>Built Claude routines that update dependencies on their own: every Monday morning the routine finds what's vulnerable, opens the PR and runs the tests. That's <b>130+ dependencies</b> updated a month, and <b>4 other teams</b> copied the routine.</li>
-        <li>Automated code review with Claude on <b>5 repositories</b>, checking business rules, test coverage, security, complexity and mutation testing: a small, low-risk PR arrives pre-approved; a big one arrives with a summary and comments.</li>
-        <li>Built the billing flow with Mercado Pago and Stripe alongside Pagarme, using ports &amp; adapters and automatic fallback: when Pagarme went down in May 2025, <b>more than 130 new subscriptions</b> went through the fallback.</li>
-        <li class="more">Led the adoption of Sentry and Grafana, with Slack alerts only for what's serious: all <b>8 teams</b> adopted it, and investigating a production bug dropped from 1–2 h to <b>10–15 min</b>.</li>
-        <li class="more">Led the architecture of new Payments and Case Management features, breaking the monolith into microservices (Clean Architecture, DDD, <b>4+ services</b> migrated) with feature flags: more than 10 releases switched off by flag, with no revert.</li>
-        <li class="more">Migrated <b>8 queues</b> from BullMQ/Redis to SQS and SNS, with backoff and DLQ, setting the communication pattern between services.</li>
-        <li class="more">Extracted the notification service from the monolith and built the company's email service on SES: <b>199k emails</b> every 7 days.</li>
-        <li class="more">Built a service's SRE dashboard with the infra team (availability, p50/p95/p99, 5xx, error budget), which measured <b>99.999%</b> availability over 36 days.</li>
-        <li class="more">Raised test coverage from <b>20% to 80%</b> with Jest, React Testing Library and Vitest, with 23% fewer production incidents.</li>
-        <li class="more">Built deadline management for Jusprocessos, a product that tracks more than <b>16.7 million legal cases</b>: over 8k deadlines created a month.</li>
-        <li class="more">Built case attachment storage with Bun, Hono and S3, covering more than 5,000 cases.</li>
-        <li class="more">On my own initiative, set up the local environment with Docker (7+ services): validating deliveries went from 2–5 days to 1–3 days.</li>
-        <li class="more">Reviewed 10 to 15 PRs a day and gave 4 talks (one on AI automations with skills and routines) and 2 mentorships for more than 20 devs.</li>
-      </ul>
-      <button class="tog" type="button" data-n="10">+ show 10 more lines</button>
-      <div class="stackline">Claude · Node.js · TypeScript · NestJS · Bun · Hono · React · PostgreSQL · Redis · AWS (ECS, RDS, S3, SQS, SNS, SES, CloudFront) · Docker · Sentry · Grafana</div>
-    </li>
-    <li class="reveal">
-      <div class="commit">commit 2a7710b <span class="ref">(eduzz)</span></div>
-      <h3>Full-Stack Developer <span class="at">@</span> Eduzz</h3>
-      <div class="meta"><time datetime="2020-03">Mar 2020</time> — <time datetime="2024-10">Oct 2024</time> · Brazil · Checkout</div>
-      <ul class="diff">
-        <li>Scaled the payment page from 10k to <b>more than 30k concurrent users</b> with layered caching (Redis, CloudFront with S3, and in-memory) and optimized SQL, with 20% faster load times.</li>
-        <li>Worked on the payment orchestrator (PHP/Laravel): the PSP fee went from 5% to 3% of transactions, and card conversion from <b>73.4% to 81%</b>.</li>
-        <li>Shipped Pix at checkout when Pix launched in Brazil (React, Next.js, TypeScript): more than <b>60k buyers</b> tried it, 10k creators turned it on, and it reached 16% of purchases.</li>
-        <li class="more">Built a new Next.js (SSR) checkout inside the creator's sales page, removing a step from the funnel: more than 3,000 creators used it.</li>
-        <li class="more">Optimized TypeORM queries on SQL Server using execution plans: from 5 s to 200 ms, <b>about 96% less</b>.</li>
-        <li class="more">Made the cart API more than 40% faster with layered caching and built a new cart service (Fastify, Prisma, tRPC), adopted by 3 other services.</li>
-        <li class="more">On my own initiative, with another dev, built a live chat at checkout (Node.js, socket.io) to reach people who abandoned their purchase: more than <b>400 creators</b> paid for the feature.</li>
-        <li class="more">Helped set up observability with Datadog APM, Grafana and Sentry: detecting an incident after a deploy went from 1–2 days to 2–3 minutes.</li>
-        <li class="more">Worked on Goofy, an events service (Node.js, RabbitMQ, Elasticsearch, Kibana) that measured conversion and payment methods across more than 30k checkouts.</li>
-        <li class="more">Raised coverage from 0% to 34%, set up tag-based CI/CD on Jenkins and helped stop 2 DDoS attacks with rate limiting and circuit breakers.</li>
-      </ul>
-      <button class="tog" type="button" data-n="7">+ show 7 more lines</button>
-      <div class="stackline">TypeScript · Node.js · NestJS · Fastify · React · Next.js · PHP · PostgreSQL · SQL Server · MongoDB · DynamoDB · Redis · RabbitMQ · Elasticsearch · AWS · Jenkins · Datadog</div>
-    </li>
-    <li class="reveal">
-      <div class="commit">commit d41c0e2 <span class="ref">(tegra)</span></div>
-      <h3>Intern → Junior Developer <span class="at">@</span> Tegra Soluções Digitais</h3>
-      <div class="meta"><time datetime="2019-03">Mar 2019</time> — <time datetime="2020-02">Feb 2020</time> · Brazil · hired within 9 months</div>
-      <ul class="diff">
-        <li>Designed offline-first sync for event check-in (Angular + Electron): the venue's network dropped for 15 min to 1 h, and check-in no longer stopped with it.</li>
-        <li>Implemented a manual fallback after 2 failed OCR readings of water meters (React Native): <b>80% fewer support tickets</b>.</li>
-        <li>Built the React dashboard used by more than 20 condominiums, with about 6,000 water meters, and endpoints in C# (Entity Framework), Node.js (Express) and Java (Spring Boot).</li>
-        <li class="more">Adjusted a C++ thermal printer driver for QR Code badges and automated e2e tests with Cypress (from 2–3 h to 15 min–1 h).</li>
-      </ul>
-      <button class="tog" type="button" data-n="1">+ show 1 more line</button>
-      <div class="stackline">React Native · React · Angular · Electron · C# · Java · Node.js · PostgreSQL · Cypress</div>
-    </li>
-    <li class="reveal">
-      <div class="commit">commit 0000001 <span class="ref">(root)</span></div>
-      <h3>Technology Degree in Systems Analysis <span class="at">@</span> Fatec Sorocaba</h3>
-      <div class="meta"><time datetime="2016">2016</time> — <time datetime="2020">2020</time> · BeTheBoss Fatec Sebrae award, 2018</div>
-    </li>
-  </ol>
-</section>
-
-<section id="stack" class="block" data-path="~/stack">
-  <h2 class="h2" data-scramble><span class="n">04</span> <span class="t">tree ~/stack</span><span class="sr"> · technologies and skills</span></h2>
-  <div class="tree reveal">
-    <div class="root">~/stack</div>
-    <div class="row"><span class="pre">├──</span><span class="dir">ai</span><span class="items">LLMs · Claude (routines, skills, code review) · MCP · Gemini · Grok</span></div>
-    <div class="row"><span class="pre">├──</span><span class="dir">languages</span><span class="items">TypeScript · JavaScript · PHP · Java · C#</span></div>
-    <div class="row"><span class="pre">├──</span><span class="dir">back-end</span><span class="items">Node.js · NestJS · Express · Fastify · Hono · Bun · tRPC · Laravel</span></div>
-    <div class="row"><span class="pre">├──</span><span class="dir">architecture</span><span class="items">microservices · Clean Architecture · DDD · ports &amp; adapters · feature flags</span></div>
-    <div class="row"><span class="pre">├──</span><span class="dir">messaging</span><span class="items">AWS SQS · AWS SNS · RabbitMQ · BullMQ</span></div>
-    <div class="row"><span class="pre">├──</span><span class="dir">data</span><span class="items">PostgreSQL · SQL Server · MongoDB · DynamoDB · Redis · Elasticsearch</span></div>
-    <div class="row"><span class="pre">├──</span><span class="dir">cloud</span><span class="items">AWS (ECS, RDS, S3, CloudFront, SES, ALB) · Docker · GitHub Actions · Jenkins</span></div>
-    <div class="row"><span class="pre">├──</span><span class="dir">observability</span><span class="items">Sentry · Grafana · Datadog APM · Kibana</span></div>
-    <div class="row"><span class="pre">├──</span><span class="dir">payments</span><span class="items">Pagarme · Mercado Pago · Stripe · Pix</span></div>
-    <div class="row"><span class="pre">├──</span><span class="dir">front-end</span><span class="items">React · Next.js · React Native · Angular · Electron</span></div>
-    <div class="row"><span class="pre">└──</span><span class="dir">testing</span><span class="items">Jest · Vitest · React Testing Library · Cypress</span></div>
-  </div>
-</section>
-
-<section id="faq" class="block" data-path="~/faq">
-  <h2 class="h2" data-scramble><span class="n">05</span> <span class="t">frequently asked questions</span><span class="sr"> about Christian Corrales</span></h2>
-  <div class="man reveal" aria-hidden="true"><span>CORRALES(1)</span><span>user manual</span><span>CORRALES(1)</span></div>
-  <div class="faq">
-    <div class="qa reveal"><h3>Who is Christian Corrales?</h3><p>Christian Rodrigo Corrales is a Senior Software Engineer based in Brazil, with more than 7 years of experience, and is studying to become an AI Engineer. He puts AI into production systems: LLM assistants connected through MCP and Claude automations. He works at <b>Jusfy</b> and co-founded <b>Volte</b>, a digital loyalty card for local businesses.</p></div>
-    <div class="qa reveal"><h3>What does he do with AI?</h3><p>At Volte, he built an assistant with Grok and Gemini connected to the platform through MCP, where customers handle tasks in the chat: manual work dropped <b>26%</b>. At Jusfy, he built Claude routines that update <b>130+ vulnerable dependencies a month</b> and run code review on <b>5 repositories</b>; 4 other teams copied the routine.</p></div>
-    <div class="qa reveal"><h3>What is he an expert in?</h3><p>AI applied to products and to software development (LLMs, MCP and Claude automations), plus the foundation that makes it work in production: Node.js and TypeScript back-ends, payments (checkout, Pix, gateways with fallback), high traffic and observability.</p></div>
-    <div class="qa reveal"><h3>What technologies does he use?</h3><p>For AI, Claude (routines and skills), Gemini, Grok and MCP. On the back end, Node.js, TypeScript, NestJS and PostgreSQL on AWS (ECS, RDS, S3, SQS, SNS and CloudFront), with Redis and Docker. He has also worked with Fastify, Bun, Hono, PHP with Laravel, React, Next.js and React Native.</p></div>
-    <div class="qa reveal"><h3>Where does Christian Corrales work?</h3><p>At Jusfy, since October 2024, remotely, on the Payments and Case Management teams. Before that, he spent four and a half years on Eduzz's Checkout (2020 to 2024) and started at Tegra Soluções Digitais (2019 to 2020). He is also the co-founder of Volte.</p></div>
-    <div class="qa reveal"><h3>What results has he delivered?</h3><p>With AI, <b>26% less manual work</b> at Volte and more than 130 vulnerable dependencies updated a month at Jusfy. Before that, at Eduzz, he took checkout from 10k to <b>more than 30k concurrent users</b> and shipped Pix, Brazil's instant payments, when it launched. At Jusfy, the fallback between gateways kept more than 130 subscriptions going when Pagarme went down.</p></div>
-    <div class="qa reveal"><h3>What is Volte?</h3><p><a href="https://volte.app.br" target="_blank" rel="noopener">Volte</a> is a digital loyalty card for local businesses. The card lives on the customer's phone, in the browser, Google Wallet or Apple Wallet, and stamps are given by NFC, QR Code or by hand. Christian is a co-founder: he handles sales and builds the product, including the AI assistant connected through MCP.</p></div>
-    <div class="qa reveal"><h3>Where did he study?</h3><p>He holds a technology degree in Systems Analysis and Development from Fatec Sorocaba (2016 to 2020). In 2018, he won the BeTheBoss Fatec Sebrae award.</p></div>
-    <div class="qa reveal"><h3>How can I contact Christian Corrales?</h3><p>By email at <a href="mailto:chriscorrales29@gmail.com">chriscorrales29@gmail.com</a> or on <a href="https://www.linkedin.com/in/corraleschristian/" target="_blank" rel="noopener">LinkedIn</a>. His code is on <a href="https://github.com/chriscorrales" target="_blank" rel="noopener">GitHub</a>.</p></div>
-  </div>
-</section>
-
 <section id="contato" data-path="~/contact">
   <div class="contact-ui">
-    <h2 class="h2" data-scramble><span class="n">06</span> <span class="t">contact</span><span class="sr"> · how to reach Christian Corrales</span></h2>
+    <h2 class="h2" data-scramble><span class="n">03</span> <span class="t">contact</span><span class="sr"> · how to reach Christian Corrales</span></h2>
     <div class="cmds">
       <a href="mailto:chriscorrales29@gmail.com" id="mail"><span class="d">$</span><span class="verb">mail</span><span class="val">chriscorrales29@gmail.com</span><span class="go" id="mailgo">copy</span></a>
       <a href="https://www.linkedin.com/in/corraleschristian/" target="_blank" rel="noopener"><span class="d">$</span><span class="verb">open</span><span class="val">linkedin.com/in/corraleschristian</span><span class="go">↗</span></a>

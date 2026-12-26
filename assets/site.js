@@ -534,6 +534,7 @@ const esc=c=>c==='<'?'&lt;':c==='>'?'&gt;':c==='&'?'&amp;':c;
 function toHTML(g){let s='';for(const row of g){let k=0;for(const [c,kk] of row){if(kk!==k){if(k===1)s+='</b>';else if(k===2)s+='</i>';if(kk===1)s+='<b>';else if(kk===2)s+='<i>';k=kk}s+=esc(c)}if(k===1)s+='</b>';else if(k===2)s+='</i>';s+='\n'}return s}
 
 /* ---------- story engine ---------- */
+if($('#historia')){
 const story=$('#historia'),pre=$('#art'),cap=$('.caption'),bar=$('#bar'),rings=$('.rings'),disp=$('#disp'),hint=$('#hint'),actsNav=$('.acts');
 story.style.setProperty('--acts',ACTS.length);
 const chaps=$$('.chap',cap);chaps.forEach(c=>{const h=$('h3',c);h.dataset.t=h.textContent});
@@ -585,6 +586,7 @@ let sq=0;addEventListener('scroll',()=>{if(!sq){sq=1;requestAnimationFrame(()=>{
 addEventListener('resize',onScroll);
 new IntersectionObserver(([en])=>{storyOn=en.isIntersecting;if(storyOn&&RM)renderArt(performance.now())}).observe(story);
 onScroll();renderArt(performance.now());requestAnimationFrame(tick);
+}
 
 /* ---------- nav path / reveals / scramble ---------- */
 const pathEl=$('#path'),navLinks=$$('.nav ul a');
@@ -599,20 +601,20 @@ $$('[data-scramble]').forEach(h=>sc.observe(h));
 $$('.tog').forEach(b=>b.addEventListener('click',()=>{const li=b.closest('li'),o=li.classList.toggle('open'),n=+b.dataset.n;b.textContent=o?tr('- recolher','- show less'):tr(`+ mostrar mais ${n} ${n>1?'linhas':'linha'}`,`+ show ${n} more ${n>1?'lines':'line'}`)}));
 
 /* mail copy */
-$('#mail').addEventListener('click',e=>{const t=e.target;if(t.id==='mailgo'){e.preventDefault();navigator.clipboard?.writeText('chriscorrales29@gmail.com').then(()=>{t.textContent=tr('copiado ✓','copied ✓');setTimeout(()=>t.textContent=tr('copiar','copy'),1800)})}});
+$('#mail')?.addEventListener('click',e=>{const t=e.target;if(t.id==='mailgo'){e.preventDefault();navigator.clipboard?.writeText('chriscorrales29@gmail.com').then(()=>{t.textContent=tr('copiado ✓','copied ✓');setTimeout(()=>t.textContent=tr('copiar','copy'),1800)})}});
 
 /* hero typing + fields */
 const roleTxt='senior software engineer',roleEl=$('#role');
-function typeRole(wait){if(RM){roleEl.textContent=roleTxt;return}let i=0;const f=()=>{roleEl.textContent=roleTxt.slice(0,++i);if(i<roleTxt.length)setTimeout(f,38+Math.random()*50)};setTimeout(f,wait)}
+function typeRole(wait){if(!roleEl)return;if(RM){roleEl.textContent=roleTxt;return}let i=0;const f=()=>{roleEl.textContent=roleTxt.slice(0,++i);if(i<roleTxt.length)setTimeout(f,38+Math.random()*50)};setTimeout(f,wait)}
 const fonts=Promise.race([Promise.all([document.fonts.load('100px Anton'),document.fonts.load('500 12px "JetBrains Mono"')]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
 fonts.then(()=>{
   const ANTON='Anton, Impact, "Arial Narrow", sans-serif';
   const hero={font:ANTON,lines:()=>['CHRISTIAN','CORRALES'],region:(W,H)=>W<700?{x:W*.05,y:H*.15,w:W*.9,h:H*.4}:{x:W*.07,y:H*.14,w:W*.86,h:H*.52}};
   // in December the name moves below the tree, into its own window
   if(XMAS){hero.region=(W,H)=>W<700?{x:W*.1,y:H*.56,w:W*.8,h:H*.125}:{x:W*.29,y:H*.615,w:W*.42,h:H*.17};hero.fs=W=>W<560?4.4:W<1000?5:6}
-  if(XMAS){hero.onName=()=>{const s=$('.hero-top span');if(s)scrambleTo(s,tr('// feliz natal · ','// merry christmas · ')+new Date().getFullYear(),900)};new XField($('#hero'),hero)}
-  else new Field($('#hero'),hero);
-  new Field($('#contato'),{font:ANTON,onShow:true,calm:.06,lines:(W)=>PT?(W<700?['FALA','COMIGO']:['VAMOS','CONVERSAR?']):["LET'S",'TALK'],region:(W,H)=>W<700?{x:W*.05,y:H*.1,w:W*.9,h:H*.3}:{x:W*.1,y:H*.07,w:W*.8,h:H*.36}});
+  if($('#hero')){if(XMAS){hero.onName=()=>{const s=$('.hero-top span');if(s)scrambleTo(s,tr('// feliz natal · ','// merry christmas · ')+new Date().getFullYear(),900)};new XField($('#hero'),hero)}
+  else new Field($('#hero'),hero)}
+  if($('#contato'))new Field($('#contato'),{font:ANTON,onShow:true,calm:.06,lines:(W)=>PT?(W<700?['FALA','COMIGO']:['VAMOS','CONVERSAR?']):["LET'S",'TALK'],region:(W,H)=>W<700?{x:W*.05,y:H*.1,w:W*.9,h:H*.3}:{x:W*.1,y:H*.07,w:W*.8,h:H*.36}});
   typeRole(XMAS&&!RM?XT.name+600:900);
 });
 
