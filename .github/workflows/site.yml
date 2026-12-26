@@ -1,0 +1,108 @@
+# Builds and publishes the site on GitHub Pages.
+#
+#   push to main   -> translate what changed -> build -> deploy
+#   every hour     -> look for new YouTube videos; rebuild only if there's something new
+#   daily 09:00    -> rebuild anyway, so posts with a future date go live on their day
+#
+# Security: actions pinned to a commit SHA, read-only token by default, each job gets only the permissions
+# it needs, the Anthropic key is visible to one step, and `npm ci --ignore-scripts` keeps dependencies
+# from running code at install time. Nothing runs on pull requests, so a fork never sees the secret.
+name: site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 * * * *" # hourly: YouTube
+    - cron: "0 12 * * *" # 09:00 in Brazil: scheduled posts
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  content:
+    name: YouTube + translations
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # commits data/youtube.json and the translated posts back to main
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: New YouTube videos
+        run: node scripts/youtube.mjs
+        continue-on-error: true # YouTube being down must not block a post
+
+      - name: Translate posts
+        run: node scripts/translate.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - name: Commit generated files
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content data
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "auto: translations and YouTube videos"
+            # a push of yours may have landed meanwhile
+            git pull --rebase origin main
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build
+    needs: content
+    # hourly runs only rebuild when a new video came in
+    if: github.event_name != 'schedule' || github.event.schedule == '0 12 * * *' || needs.content.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.content.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/build.mjs
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

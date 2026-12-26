@@ -1,0 +1,16 @@
+{
+  "url": "https://chriscorrales.github.io",
+  "author": "Christian Corrales",
+  "languages": ["en", "pt"],
+  "defaultLanguage": "en",
+  "translation": {
+    "model": "claude-opus-5-5",
+    "effort": "medium"
+  },
+  "youtube": {
+    "channelId": "",
+    "handle": "",
+    "language": "pt",
+    "includeShorts": false
+  }
+}
