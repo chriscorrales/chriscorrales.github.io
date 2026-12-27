@@ -20,7 +20,7 @@ function build() {
 }
 
 let timer;
-for (const w of ["content", "data", "assets", "scripts", "pt", "static", "index.html", "llms.txt", "site.config.json"]) {
+for (const w of ["content", "data", "assets", "scripts", "journey", "pt", "static", "index.html", "llms.txt", "site.config.json"]) {
   const p = path.join(ROOT, w);
   if (!fs.existsSync(p)) continue;
   fs.watch(p, { recursive: true }, () => {

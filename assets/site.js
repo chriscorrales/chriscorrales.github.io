@@ -59,14 +59,16 @@ class Field{
     const cols=this.cols=Math.ceil(W/this.cw)+1,rows=this.rows=Math.ceil(H/this.ch)+1;this.W=W;this.H=H;
     // text mask
     const m=document.createElement('canvas');m.width=W;m.height=H;const mc=m.getContext('2d',{willReadFrequently:true});
-    const lines=this.opt.lines(W,H),reg=this.opt.region(W,H),fam=this.opt.font;
+    const lines=this.opt.lines?this.opt.lines(W,H):[],reg=this.opt.region?this.opt.region(W,H):{x:0,y:0,w:W,h:H},fam=this.opt.font;
     const LS=W<560?.09:.055;
+    if(lines.length){
     mc.font=`100px ${fam}`;mc.letterSpacing=LS*100+'px';let mw=0;for(const l of lines)mw=Math.max(mw,mc.measureText(l).width);
     const cap=(mc.measureText('H').actualBoundingBoxAscent||72)/100,gap=.17;
     const size=Math.min(reg.w/mw*100,reg.h/(lines.length*cap+(lines.length-1)*gap));
     mc.font=`${size}px ${fam}`;mc.letterSpacing=LS*size+'px';mc.fillStyle='#fff';mc.textAlign='center';mc.textBaseline='alphabetic';
     let y=reg.y+(reg.h-(lines.length*cap*size+(lines.length-1)*gap*size))/2;
     for(const l of lines){y+=cap*size;mc.fillText(l,reg.x+reg.w/2,y);y+=gap*size}
+    }
     const img=mc.getImageData(0,0,W,H).data,n=cols*rows;
     this.cov=new Float32Array(n);this.seed=new Float32Array(n);this.rev=new Float32Array(n);
     for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++){
@@ -122,23 +124,33 @@ class Field{
   }
 }
 
-/* ---------- christmas intro: only in December (?xmas forces it, ?xmas=0 turns it off) ----------
-   A 3D point cloud: characters on a spinning cone, lit by their normals; the name sits in front, in a black window. */
-const XMAS=(()=>{const q=new URLSearchParams(location.search).get('xmas');return q!==null?q!=='0':new Date().getMonth()===11})();
+/* ---------- seasonal hero: christmas from 1 to 25 December, new year from 26 December to 6 January ----------
+   ?tema=natal or ?tema=ano-novo forces one, ?tema=0 turns both off (?xmas and ?xmas=0 still work). */
+const SEASON=(()=>{
+  const q=new URLSearchParams(location.search),x=q.get('xmas'),f=q.get('tema')??(x!==null?(x!=='0'?'natal':'0'):null);
+  if(f!==null)return f==='natal'||f==='ano-novo'?f:'';
+  const d=new Date(),m=d.getMonth(),day=d.getDate();
+  return m===11&&day<=25?'natal':m===11||(m===0&&day<=6)?'ano-novo':'';
+})();
+const XMAS=SEASON==='natal',NEWYEAR=SEASON==='ano-novo';
+
+/* ---------- christmas: a 3D point cloud, characters on a spinning cone lit by their normals, under falling snow;
+   the name sits in front, in a black window. */
 const XT={grow:300,garland:2700,orn:3400,lights:4300,star:5200,win:6500,name:6900};
 const XCOL=[],XGLOW=[],XHUE=[];
-// hue index: 0 green · 1 white · 2 gold · 3 red · 4 blue · 5 box green · 6 trunk · 7 warm light · 8 ground
+// hue index: 0 green · 1 white · 2 gold · 3 red · 4 blue · 5 box green · 6 trunk · 7 warm light · 8 ground · 9 pink · 10 cyan · 11 orange · 12 purple · 13 lime · 14 magenta
 [[[6,30,14],[105,240,110],9],[[50,56,72],[255,255,255],7],[[74,48,6],[255,228,120],8,1],[[58,8,14],[255,96,96],7],[[12,24,74],[120,175,255],6],
- [[8,58,28],[90,235,120],6],[[34,20,9],[160,104,58],5],[[110,72,26],[255,220,140],5,1],[[30,34,44],[104,112,132],4]].forEach(([a,b,n,g])=>{
+ [[8,58,28],[90,235,120],6],[[34,20,9],[160,104,58],5],[[110,72,26],[255,220,140],5,1],[[30,34,44],[104,112,132],4],[[58,10,44],[255,130,225],7],[[6,40,48],[120,240,255],7],
+ [[64,26,4],[255,170,60],7,1],[[34,12,64],[195,140,255],7],[[26,52,6],[205,255,95],7],[[64,6,32],[255,85,175],7]].forEach(([a,b,n,g])=>{
   XHUE.push([XCOL.length,n]);for(let j=0;j<n;j++){const f=j/(n-1);XCOL.push(`rgb(${a.map((v,q)=>Math.round(v+(b[q]-v)*f)).join(',')})`);XGLOW.push(g&&j>=n-2?1:0)}});
 const xl=(h,v)=>{const q=XHUE[h];return q[0]+Math.max(0,Math.min(q[1]-1,Math.round(v*(q[1]-1))))};
 const mul32=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const fib=n=>[...Array(n)].map((_,q)=>{const y=1-2*(q+.5)/n,r=Math.sqrt(1-y*y),a=q*2.39996;return [Math.cos(a)*r,y,Math.sin(a)*r]});
 class XField extends Field{
   constructor(host,opt){
-    super(host,opt);host.classList.add('xmas');
+    super(host,opt);host.classList.add('xmas');this.T=XT;this.HUE=[3,2,0];
     // a tap during the intro skips to the name
-    host.addEventListener('click',()=>{if(this.t0!==undefined&&performance.now()-this.t0<XT.win-300)this.t0=performance.now()-(XT.win-300)});
+    host.addEventListener('click',()=>{const w=this.T.win;if(this.t0!==undefined&&performance.now()-this.t0<w-300)this.t0=performance.now()-(w-300)});
   }
   tree(){
     const {W,H,ctx}=this;this.tW=W;this.tH=H;
@@ -279,7 +291,7 @@ class XField extends Field{
     this.paint(lay,chr,0,C,0,R,C,cw,ch,!still);
   }
   name(ms,t,now){
-    const {ctx,win,cols,cw,ch,cov,seed,rev,nb}=this,LID=this.lid,op=Math.max(0,Math.min(1,(ms-XT.win)/380));
+    const {ctx,win,cols,cw,ch,cov,seed,rev,nb}=this,LID=this.lid,op=Math.max(0,Math.min(1,(ms-this.T.win)/380));
     if(op<=0)return;
     const e=1-Math.pow(1-op,3),hh=win.h*e,y0=win.y+(win.h-hh)/2;
     ctx.shadowBlur=0;ctx.fillStyle='rgba(0,0,0,.93)';ctx.fillRect(win.x,y0,win.w,hh);
@@ -287,14 +299,14 @@ class XField extends Field{
     if(op<1)return;
     const fs=win.tb<24?9:11;ctx.font=`500 ${fs}px "JetBrains Mono",ui-monospace,monospace`;ctx.textBaseline='middle';
     ctx.fillStyle='rgba(150,160,185,.75)';ctx.fillText('christian_corrales.py',win.x+12,win.y+win.tb/2+1);
-    const run=tr('rodando','running'),rw=ctx.measureText(run).width;
+    const run=this.status?this.status():tr('rodando','running'),rw=ctx.measureText(run).width;
     ctx.fillText(run,win.x+win.w-12-rw,win.y+win.tb/2+1);
     ctx.fillStyle=Math.sin(t*4)>-.2?'#ffd34d':'#7a5a1a';ctx.fillText('●',win.x+win.w-12-rw-fs*1.4,win.y+win.tb/2+1);
     ctx.fillStyle='rgba(140,150,175,.3)';ctx.fillRect(win.x+1,win.y+win.tb,win.w-2,1);
     ctx.textBaseline='top';
-    // the letters cycle red -> gold -> green, in a wave from left to right
-    const nm=ms-XT.name,[x0,x1,y0n,y1n]=nb,lay=this.nl||(this.nl=new Int16Array(cov.length)),chr=this.nc||(this.nc=new Array(cov.length));
-    const rings=this.rings,mx=this.mx,my=this.my,HUE=[3,2,0];
+    // the letters cycle through the season's colors (red, gold, green at christmas), in a wave from left to right
+    const nm=ms-this.T.name,[x0,x1,y0n,y1n]=nb,lay=this.nl||(this.nl=new Int16Array(cov.length)),chr=this.nc||(this.nc=new Array(cov.length));
+    const rings=this.rings,mx=this.mx,my=this.my,HUE=this.HUE;
     for(let y=y0n;y<=y1n;y++)for(let x=x0;x<=x1;x++){const i=y*cols+x;lay[i]=-1;const cv=cov[i];
       if(cv<=.27||nm<rev[i]-520)continue;
       if(nm<rev[i]){lay[i]=xl(2,1);chr[i]=rg();continue}
@@ -311,12 +323,205 @@ class XField extends Field{
   draw(now,still){
     if(this.tW!==this.W||this.tH!==this.H)this.tree();
     const ms=still?1e6:now-this.t0,t=ms/1000;
-    if(!this.greeted&&ms-XT.name>1200){this.greeted=1;this.opt.onName&&this.opt.onName()}
+    if(!this.greeted&&ms-this.T.name>1200){this.greeted=1;this.opt.onName&&this.opt.onName()}
     this.rings=this.rings.filter(r=>now-r.t<2000);
     const ctx=this.ctx;ctx.clearRect(0,0,this.W,this.H);ctx.globalAlpha=1;
     this.scene(ms,t,now,still);
     this.name(ms,t,now);
     ctx.shadowBlur=0;
+  }
+}
+
+/* ---------- new year: from 26 December to 6 January ----------
+   ASCII fireworks over the hero: rockets climb, burst into shells (peony, ring, willow, crackle), and every
+   few seconds one bursts into the year itself. The name sits in the same black window, with a countdown to midnight. */
+const NT={win:2400,name:2800};
+const NYEAR=(()=>{const d=new Date();return d.getMonth()===11?d.getFullYear()+1:d.getFullYear()})();
+const NYAT=new Date(NYEAR,0,1).getTime();   // midnight in the visitor's own time zone
+// shell colors: gold, white, red, blue, green, pink, cyan, orange, purple, lime, magenta
+const FWH=[2,1,3,4,0,9,10,11,12,13,14];
+const FDIR=['-','\\','|','/'];
+const rpick=a=>a[(Math.random()*a.length)|0];
+// every kind of shell the sky can fire, and how often each one comes up
+const FWK=[['peony',3],['chrysanthemum',3],['ring',2],['double-ring',2],['saturn',1],['willow',2],['palm',2],['crossette',2],['crackle',2],['strobe',1],['heart',1],['star',1],['spiral',2],['rainbow',2],['ghost',2],['cluster',2]];
+const FWKW=FWK.reduce((s,k)=>s+k[1],0);
+function fwKind(){let r=Math.random()*FWKW;for(const [k,w] of FWK)if((r-=w)<0)return k;return 'peony'}
+
+// One shell. Each star carries what it does: a trail of sparks, a color change halfway, a blink, or a split into more stars.
+function fwShell(out,x,y,H,small,kind,hue){
+  const k=kind||fwKind(),TAU=Math.PI*2,R=Math.random,n=small?.55:1,v0=H*.25*(.8+R()*.4);
+  const c1=hue??(k==='willow'||k==='palm'?rpick([2,11]):k==='strobe'||k==='crackle'?1:rpick(FWH));
+  let c2=rpick(FWH);if(c2===c1)c2=FWH[(FWH.indexOf(c1)+3)%FWH.length];
+  const push=(dx,dy,dz,sp,o)=>out.push(Object.assign({k:'star',x,y,vx:dx*sp,vy:dy*sp,dz,age:0,life:1.3+R()*.7,drag:1.5,g:.4,hue:c1,s:R(),H},o));
+  const sphere=(N,f)=>{for(let i=0;i<N;i++){const u=R()*2-1,a=R()*TAU,s=Math.sqrt(1-u*u);f(s*Math.cos(a),u,s*Math.sin(a),i)}};
+  const ring=(N,tilt,f)=>{const ca=Math.cos(tilt),sa=Math.sin(tilt),spin=R()*TAU;for(let i=0;i<N;i++){const a=i/N*TAU+spin;f(Math.cos(a),Math.sin(a)*ca,Math.sin(a)*sa,i)}};
+  const outline=(pts,o)=>{for(const [dx,dy] of pts)push(dx,dy,0,v0,o)};
+  switch(k){
+    case 'peony':sphere(Math.round(150*n),(dx,dy,dz,i)=>push(dx,dy,dz,v0*(.86+R()*.28),{hue:i%3?c1:c2}));break;
+    case 'chrysanthemum':sphere(Math.round(120*n),(dx,dy,dz)=>push(dx,dy,dz,v0*(.9+R()*.2),{trail:.5,th:c1,life:1.6+R()*.6}));break;
+    case 'ring':ring(Math.round(90*n),R()*Math.PI,(dx,dy,dz)=>push(dx,dy,dz,v0));break;
+    case 'double-ring':{const t=R()*Math.PI;ring(Math.round(80*n),t,(dx,dy,dz)=>push(dx,dy,dz,v0));ring(Math.round(60*n),t+Math.PI/2,(dx,dy,dz)=>push(dx,dy,dz,v0*.7,{hue:c2}));break}
+    case 'saturn':sphere(Math.round(70*n),(dx,dy,dz)=>push(dx,dy,dz,v0*.5*(.85+R()*.3),{hue:c2}));ring(Math.round(80*n),.35+R()*.3,(dx,dy,dz)=>push(dx,dy,dz,v0*1.05));break;
+    case 'willow':sphere(Math.round(130*n),(dx,dy,dz)=>push(dx,dy,dz,v0*.8*(.86+R()*.28),{life:2.6+R()*.9,drag:2.3,g:.5,trail:.25,th:c1}));break;
+    case 'palm':for(let i=0,N=9+(R()*5|0);i<N;i++){const a=-Math.PI/2+(i/(N-1)-.5)*Math.PI*1.7+(R()-.5)*.2;push(Math.cos(a),Math.sin(a),0,v0*(1+R()*.2),{k:'comet',life:2+R()*.5,drag:1.6,g:.55,trail:1,th:c1})}break;
+    case 'crossette':sphere(Math.round(18*n+6),(dx,dy,dz)=>push(dx,dy,dz,v0*.9,{k:'cross',split:.55+R()*.15,c2,trail:.6,th:c1}));break;
+    case 'crackle':sphere(Math.round(130*n),(dx,dy,dz)=>push(dx,dy,dz,v0*(.86+R()*.28),{k:'crackle'}));break;
+    case 'strobe':sphere(Math.round(90*n),(dx,dy,dz)=>push(dx,dy,dz,v0*(.7+R()*.4),{k:'strobe',life:1.8+R()*.6}));break;
+    case 'heart':{const P=[];for(let i=0,N=Math.round(70*n+20);i<N;i++){const t=i/N*TAU;P.push([Math.pow(Math.sin(t),3),-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16])}outline(P,{hue:hue??rpick([3,9,14])});break}
+    case 'star':{const P=[],M=Math.round(8*n+4);for(let q=0;q<5;q++){const a0=-Math.PI/2+q*TAU/5,a1=a0+TAU/10,a2=a0+TAU/5,o=[[Math.cos(a0),Math.sin(a0)],[.42*Math.cos(a1),.42*Math.sin(a1)],[Math.cos(a2),Math.sin(a2)]];
+      for(let s=0;s<2;s++)for(let j=0;j<M;j++){const f=j/M,A=o[s],B=o[s+1];P.push([A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f])}}outline(P,{hue:hue??rpick([2,1,13])});break}
+    case 'spiral':{const arms=3+(R()*3|0),N=Math.round(120*n),spin=R()*TAU;for(let i=0;i<N;i++){const f=i/N,a=spin+f*TAU*1.4+(i%arms)*TAU/arms;push(Math.cos(a),Math.sin(a),0,v0*(.25+.85*f),{hue:i%arms%2?c1:c2})}break}
+    case 'rainbow':{const RB=[3,11,2,13,0,10,4,12,14];sphere(Math.round(150*n),(dx,dy,dz)=>push(dx,dy,dz,v0*(.86+R()*.28),{hue:RB[Math.min(RB.length-1,((Math.atan2(dy,dx)+Math.PI)/TAU*RB.length)|0)]}));break}
+    case 'ghost':sphere(Math.round(130*n),(dx,dy,dz)=>push(dx,dy,dz,v0*(.86+R()*.28),{shift:c2,life:1.8+R()*.6}));break;
+    case 'cluster':for(let i=0,N=4+(R()*3|0);i<N;i++){const a=R()*TAU;push(Math.cos(a),Math.sin(a),0,v0*(.35+R()*.3),{k:'shell',split:.45+R()*.35,hue:rpick(FWH),life:2})}break;
+  }
+}
+// moves every star; crossettes split in four, cluster shells burst into small shells, trails drop sparks
+function fwUpdate(list,dt,g,cap){
+  const R=Math.random;
+  for(let i=list.length;i--;){const p=list[i];p.age+=dt;
+    if(p.split&&p.age>=p.split){list.splice(i,1);
+      if(p.k==='cross'){const a0=Math.atan2(p.vy,p.vx)+Math.PI/4,sp=p.H*.1;
+        for(let q=0;q<4;q++){const a=a0+q*Math.PI/2;list.push({k:'star',x:p.x,y:p.y,vx:p.vx*.3+Math.cos(a)*sp,vy:p.vy*.3+Math.sin(a)*sp,dz:0,age:0,life:.7+R()*.3,drag:1.8,g:.4,hue:p.c2,s:R(),H:p.H,trail:.4,th:p.c2})}}
+      else fwShell(list,p.x,p.y,p.H*.45,true,rpick(['peony','ring','crackle','ghost']),p.hue);
+      continue}
+    if(p.age>p.life){list.splice(i,1);continue}
+    if(p.trail&&R()<p.trail)list.push({k:'spark',x:p.x,y:p.y,vx:(R()-.5)*12,vy:(R()-.5)*12+6,dz:0,age:0,life:.3+R()*.35,drag:3,g:.2,hue:p.th??7,s:R()});
+    const d=Math.exp(-p.drag*dt);p.vx*=d;p.vy*=d;p.vy+=g*dt*p.g;p.x+=p.vx*dt;p.y+=p.vy*dt;
+  }
+  if(list.length>cap)list.splice(0,list.length-cap);
+}
+function fwDraw(p,t,H,put){
+  const f=1-p.age/p.life;
+  if(p.k==='spark'){put(p.x,p.y,f*.85,p.hue,f>.55?'*':f>.3?':':'.');return}
+  if(p.k==='shell'){put(p.x,p.y,.9,p.hue,'o');return}
+  if(p.age<.08){put(p.x,p.y,1,1,'@');return}                                    // the burst flashes white
+  if(p.k==='crackle'&&f<.5){if(hash(p.s*1e4|0,Math.floor(t*14),3)>=.45)put(p.x,p.y,1,1,'*');return}
+  if(p.k==='strobe'&&p.age>.35){if(hash(p.s*1e4|0,Math.floor(t*9),5)<.5)put(p.x,p.y,1,1,'+');return}
+  const hue=p.shift!==undefined&&f<.5?p.shift:p.hue;                            // ghost shells change color halfway
+  if(p.k==='comet'||p.k==='cross'){put(p.x,p.y,Math.max(.55,f),hue,f>.4?'@':'o');return}
+  const sp=Math.hypot(p.vx,p.vy),b=Math.pow(f,.5)*(.82+.18*p.dz),fast=sp>H*.1;
+  const c=fast?FDIR[Math.round(((Math.atan2(p.vy,p.vx)*180/Math.PI+180)%180)/45)%4]:b>.7?'*':b>.45?'+':b>.25?':':'.';
+  if(sp>H*.05)put(p.x-p.vx*.05,p.y-p.vy*.05,b*.45,hue,fast?c:'.');              // a short streak behind each star
+  put(p.x,p.y,Math.max(.12,b),hue,c);
+}
+// The hero at new year: only the name, in its black window, with the countdown. The fireworks live in the sky below.
+class NYField extends XField{
+  constructor(host,opt){super(host,opt);this.T=NT;this.HUE=[2,1,9]}
+  status(){
+    const left=NYAT-Date.now();if(left<=0)return tr('feliz ','happy ')+NYEAR;
+    const s=Math.floor(left/1000),p=v=>String(v).padStart(2,'0');
+    return `T-${Math.floor(s/86400)}d ${p(Math.floor(s/3600)%24)}:${p(Math.floor(s/60)%60)}:${p(s%60)}`;
+  }
+  build(){}
+  scene(){}
+}
+
+// The new year sky: one fixed canvas behind the whole page, so every firework looks and moves the same.
+// Rockets climb over the hero while it's on screen, every 15 s one bursts into the year above the name,
+// and a click on any empty spot of the page bursts a shell there. The content is drawn on top.
+const ANTON_F='Anton, Impact, "Arial Narrow", sans-serif';
+class FireSky{
+  constructor(hero){
+    this.hero=hero;this.heroOn=!!hero;this.pt=[];this.rk=[];this.yr=[];this.raf=0;
+    this.t0=performance.now();this.nextAt=500;this.yearAt=1500;this.before=Date.now()<NYAT;
+    this.cv=document.createElement('canvas');this.cv.className='fire-sky';this.cv.setAttribute('aria-hidden','true');document.body.prepend(this.cv);
+    this.ctx=this.cv.getContext('2d');this.bk=XCOL.map(()=>[]);
+    this.resize();addEventListener('resize',()=>{this.resize();if(RM)this.still()});
+    if(hero)new IntersectionObserver(([en])=>{this.heroOn=en.isIntersecting;this.wake()}).observe(hero);
+    if(RM)document.fonts.ready.then(()=>this.still());else this.wake();
+  }
+  resize(){
+    const d=Math.min(2,devicePixelRatio||1),c=this.ctx;this.W=innerWidth;this.H=innerHeight;this.g=this.H*.3;
+    this.cv.width=this.W*d;this.cv.height=this.H*d;this.cv.style.width=this.W+'px';this.cv.style.height=this.H+'px';
+    const fs=this.W<560?9:11;c.setTransform(d,0,0,d,0,0);c.font=`500 ${fs}px "JetBrains Mono",ui-monospace,monospace`;c.textAlign='center';c.textBaseline='middle';
+    c.textAlign='left';c.textBaseline='top';
+    this.cw=c.measureText('M').width||fs*.6;this.ch=Math.round(fs*1.22*10)/10;
+    // the character grid every firework is drawn into
+    this.cols=Math.ceil(this.W/this.cw)+1;this.rows=Math.ceil(this.H/this.ch)+1;const n=this.cols*this.rows;
+    this.val=new Float32Array(n);this.top=new Float32Array(n);this.hue=new Int8Array(n);this.dir=new Array(n);
+  }
+  box(){if(!this.hero)return {x:0,y:0,w:this.W,h:this.H};const r=this.hero.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}}
+  // where the year goes: above the name, inside the hero
+  region(b){return b.w<700?{x:b.w*.08,y:b.h*.2,w:b.w*.84,h:b.h*.25}:{x:b.w*.28,y:b.h*.1,w:b.w*.44,h:b.h*.38}}
+  launch(x,apex,kind,hue){
+    const b=this.box(),y0=Math.min(this.H,b.y+b.h)+4,h=Math.max(this.H*.15,y0-apex);
+    this.rk.push({x,y:y0,vx:(Math.random()-.5)*18,vy:-Math.sqrt(2*this.g*h),kind,hue});this.wake();
+  }
+  burst(x,y){fwShell(this.pt,x,y,this.H,this.W<700);this.wake()}
+  year(sx,sy,hold){
+    // the year drawn on a scratch canvas and sampled on the sky's character grid
+    const b=this.box(),reg=this.region(b),W=Math.ceil(b.w),H=Math.ceil(b.h),txt=String(NYEAR);
+    const m=document.createElement('canvas');m.width=W;m.height=H;const mc=m.getContext('2d',{willReadFrequently:true});
+    mc.font=`100px ${ANTON_F}`;mc.letterSpacing='6px';const mw=mc.measureText(txt).width,cap=(mc.measureText('2').actualBoundingBoxAscent||72)/100;
+    const size=Math.min(reg.w/mw*100,reg.h/cap);mc.font=`${size}px ${ANTON_F}`;mc.letterSpacing=size*.06+'px';mc.fillStyle='#fff';mc.textAlign='center';mc.textBaseline='alphabetic';
+    mc.fillText(txt,reg.x+reg.w/2,reg.y+(reg.h+cap*size)/2);
+    const img=mc.getImageData(0,0,W,H).data,h=rpick([2,2,1,11,9,10]);
+    for(let y=reg.y;y<reg.y+reg.h;y+=this.ch)for(let x=reg.x;x<reg.x+reg.w;x+=this.cw){const px=x|0,py=y|0;
+      if(px<W&&py<H&&img[(py*W+px)*4+3]>110){const tx=b.x+x,ty=b.y+y;this.yr.push({x:hold?tx:sx,y:hold?ty:sy,sx,sy,tx,ty,vx:0,vy:0,age:hold?2:0,life:4.4,s:Math.random(),h})}}
+  }
+  explode(r){if(r.kind==='year')this.year(r.x,r.y);else fwShell(this.pt,r.x,r.y,this.H,this.W<700,r.kind,r.hue)}
+  step(dt){
+    const g=this.g,R=Math.random;
+    for(let i=this.rk.length;i--;){const r=this.rk[i];
+      r.vy+=g*dt;r.x+=r.vx*dt;r.y+=r.vy*dt;
+      if(R()<.85)this.pt.push({k:'spark',x:r.x,y:r.y+4,vx:(R()-.5)*16,vy:12+R()*24,dz:0,age:0,life:.3+R()*.3,drag:3,g:.2,hue:7,s:R()});
+      if(r.vy>-g*.1){this.explode(r);this.rk.splice(i,1)}
+    }
+    for(let i=this.yr.length;i--;){const p=this.yr[i];p.age+=dt;
+      if(p.age>p.life){this.yr.splice(i,1);continue}
+      if(p.age<.9){const e=1-Math.pow(1-p.age/.9,3);p.x=p.sx+(p.tx-p.sx)*e;p.y=p.sy+(p.ty-p.sy)*e}
+      else if(p.age<3.3){p.x=p.tx;p.y=p.ty}
+      else{if(!p.vx){p.vx=(R()-.5)*30;p.vy=R()*10}p.vy+=g*.35*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
+    }
+    fwUpdate(this.pt,dt,g,3200);
+  }
+  render(t){
+    // Every spark lands in a cell of the character grid. A cell adds up the light it gets (plus a faint halo from its
+    // neighbours) and turns it into a character by density; its color comes from the brightest spark in it.
+    const {ctx:c,bk,cols,rows,cw,ch,val,top,hue,dir}=this;
+    val.fill(0);top.fill(0);hue.fill(-1);
+    const add=(i,v,h)=>{val[i]+=v;if(hue[i]<0)hue[i]=h};
+    const put=(x,y,b,h,k)=>{
+      const cx=(x/cw)|0,cy=(y/ch)|0;if(cx<1||cy<1||cx>=cols-1||cy>=rows-1)return;
+      const i=cy*cols+cx;val[i]+=b*.75;if(b>top[i]){top[i]=b;hue[i]=h;dir[i]=k}
+      const g=b*.1;add(i-1,g,h);add(i+1,g,h);add(i-cols,g*.7,h);add(i+cols,g*.7,h);
+    };
+    c.clearRect(0,0,this.W,this.H);
+    for(const p of this.yr){const f=1-p.age/p.life;
+      if(p.age<.9)put(p.x,p.y,1,p.s<.5?1:p.h,rg());
+      else if(p.age<3.3){const tw=.5+.5*Math.sin(t*5+p.s*40);put(p.x,p.y,.62+.38*tw,tw>.93?1:p.h,'#@%&$8'[(hash(p.tx|0,p.ty|0,Math.floor(t*2))*6)|0])}
+      else put(p.x,p.y,Math.max(.15,f*1.4),p.h,f>.15?'*':'.')}
+    for(const p of this.pt)fwDraw(p,t,this.H,put);
+    for(const r of this.rk)put(r.x,r.y,1,7,'^');
+    const RAMP=' .,:;-=+*#%@',L=RAMP.length-1,fr=Math.floor(t*12);
+    for(let y=1;y<rows-1;y++)for(let x=1;x<cols-1;x++){const i=y*cols+x,v=val[i];if(v<.06)continue;
+      const d=Math.min(1,v),k=dir[i];let g;
+      if(top[i]>.06&&k&&'-\\|/^'.includes(k)&&d<.8)g=k;                                  // streaks keep their direction
+      else if(top[i]>.06&&k&&'#@%&$8'.includes(k))g=k;                                  // the year keeps its own glyphs
+      else g=RAMP[Math.max(1,Math.min(L,Math.round(d*L+(hash(x,y,fr)-.5)*1.2)))];      // a little dither so it shimmers
+      bk[xl(hue[i],Math.min(1,.25+d*.85))].push(x*cw,y*ch,g);dir[i]=undefined;
+    }
+    for(let k=0;k<bk.length;k++){const a=bk[k];if(!a.length)continue;c.fillStyle=XCOL[k];for(let i=0;i<a.length;i+=3)c.fillText(a[i+2],a[i],a[i+1]);a.length=0}
+  }
+  wake(){if(!this.raf&&!RM){this.last=performance.now();this.raf=requestAnimationFrame(n=>this.frame(n))}}
+  frame(now){
+    const dt=Math.min(.05,(now-this.last)/1000),ms=now-this.t0,R=Math.random;this.last=now;
+    if(this.heroOn){const b=this.box(),reg=this.region(b);
+      if(ms>=this.nextAt){this.launch(b.x+b.w*(.1+.8*R()),b.y+b.h*(.08+.34*R()));this.nextAt=ms+(this.W<700?1200:700)+R()*900}
+      if(ms>=this.yearAt){this.launch(b.x+reg.x+reg.w/2,b.y+reg.y+reg.h/2,'year');this.yearAt=ms+15000}
+    }
+    // midnight while the page is open: a burst of rockets
+    if(this.before&&Date.now()>=NYAT){this.before=false;for(let k=0;k<12;k++)setTimeout(()=>this.launch(this.W*(.1+.8*R()),this.H*(.08+.3*R())),k*180)}
+    this.step(dt);this.render(now/1000);
+    this.raf=this.heroOn||this.pt.length||this.rk.length||this.yr.length?requestAnimationFrame(n=>this.frame(n)):0;
+  }
+  // reduced motion: one still frame, the year and three shells
+  still(){
+    this.pt=[];this.rk=[];this.yr=[];if(this.hero)this.year(0,0,true);
+    const b=this.box();[[.16,.22,'peony',3],[.84,.3,'ring',10],[.5,.08,'willow',2]].forEach(([x,y,k,h])=>fwShell(this.pt,b.x+b.w*x,b.y+b.h*y,this.H,this.W<700,k,h));
+    for(let i=0;i<10;i++)fwUpdate(this.pt,.05,this.g,3200);
+    this.render(0);
   }
 }
 
@@ -611,12 +816,30 @@ fonts.then(()=>{
   const ANTON='Anton, Impact, "Arial Narrow", sans-serif';
   const hero={font:ANTON,lines:()=>['CHRISTIAN','CORRALES'],region:(W,H)=>W<700?{x:W*.05,y:H*.15,w:W*.9,h:H*.4}:{x:W*.07,y:H*.14,w:W*.86,h:H*.52}};
   // in December the name moves below the tree, into its own window
-  if(XMAS){hero.region=(W,H)=>W<700?{x:W*.1,y:H*.56,w:W*.8,h:H*.125}:{x:W*.29,y:H*.615,w:W*.42,h:H*.17};hero.fs=W=>W<560?4.4:W<1000?5:6}
+  if(XMAS||NEWYEAR){hero.region=(W,H)=>W<700?{x:W*.1,y:H*.56,w:W*.8,h:H*.125}:{x:W*.29,y:H*.615,w:W*.42,h:H*.17};hero.fs=W=>W<560?4.4:W<1000?5:6}
   if($('#hero')){if(XMAS){hero.onName=()=>{const s=$('.hero-top span');if(s)scrambleTo(s,tr('// feliz natal · ','// merry christmas · ')+new Date().getFullYear(),900)};new XField($('#hero'),hero)}
+  else if(NEWYEAR){hero.onName=()=>{const s=$('.hero-top span');if(s)scrambleTo(s,Date.now()<NYAT?tr('// contagem para ','// counting down to ')+NYEAR:tr('// feliz ','// happy ')+NYEAR,900)};new NYField($('#hero'),hero)}
   else new Field($('#hero'),hero)}
-  if($('#contato'))new Field($('#contato'),{font:ANTON,onShow:true,calm:.06,lines:(W)=>PT?(W<700?['FALA','COMIGO']:['VAMOS','CONVERSAR?']):["LET'S",'TALK'],region:(W,H)=>W<700?{x:W*.05,y:H*.1,w:W*.9,h:H*.3}:{x:W*.1,y:H*.07,w:W*.8,h:H*.36}});
-  typeRole(XMAS&&!RM?XT.name+600:900);
+  // contact: only the moving ASCII background, no big text (left out at new year, when clicks there fire fireworks)
+  if($('#contato')&&!NEWYEAR)new Field($('#contato'),{onShow:true,calm:.06});
+  typeRole(RM?900:XMAS?XT.name+600:NEWYEAR?NT.name+600:900);
 });
+
+/* new year: the whole page keeps the deep night of the footer,
+   and a click on an empty part of the page bursts a firework there */
+if(NEWYEAR){
+  const night=()=>{if(root.dataset.theme==='light'){root.style.removeProperty('--bg');return}root.style.setProperty('--bg','#040407');meta.content='#040407'};
+  new MutationObserver(night).observe(root,{attributes:true,attributeFilter:['data-theme']});night();
+  $('#contato')?.classList.add('plain');
+  const sky=new FireSky($('#hero'));
+  if(!RM)document.addEventListener('click',e=>{
+    const el=e.target;
+    if(e.button>0||getSelection().toString())return;
+    if(el.closest('a,button,input,textarea,select,summary,label,[role=tab],.term,.cmds,.qa,.chap,.stat,figure,img,pre,code,table,.posts,.vids,.tree,.log'))return;
+    if([...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;          // a click on text is not a click on the background
+    sky.burst(e.clientX,e.clientY);
+  });
+}
 
 /* language switch: remember the choice so the root page stops redirecting */
 $$('.lang a').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('lang',a.dataset.lang)}catch(_){}const h=a.getAttribute('href');a.href=(location.protocol==='file:'&&h.endsWith('/')?h+'index.html':h)+location.hash}));

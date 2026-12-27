@@ -45,6 +45,8 @@ b,strong{color:var(--hi);font-weight:500}
 /* hero */
 #hero{position:relative;height:100svh;min-height:560px;overflow:hidden;touch-action:pan-y}
 #hero canvas,#contato canvas{position:absolute;inset:0;display:block}
+.fire-sky{position:fixed;inset:0;display:block;pointer-events:none;z-index:0}
+#contato.plain{min-height:0;padding-top:clamp(8px,2vw,24px)}
 .hero-ui{position:absolute;inset:0;z-index:1;display:grid;grid-template-rows:auto 1fr auto;pointer-events:none;
   padding:calc(62px + env(safe-area-inset-top)) var(--pad) calc(26px + env(safe-area-inset-bottom))}
 .hero-ui::after{content:'';position:absolute;inset:0 0 auto 0;height:17%;background:linear-gradient(color-mix(in oklab,var(--bg) 90%,transparent),transparent);z-index:-1;pointer-events:none}
